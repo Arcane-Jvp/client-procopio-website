@@ -1,0 +1,50 @@
+.portfolio-about {
+  display: grid;
+  gap: clamp(.5rem, .8vw, 1rem);
+  margin-top: clamp(.8rem, 3vw, 3.5rem);
+}
+.portfolio-about__row { display: grid; gap: inherit; min-width: 0; }
+.portfolio-about__row--bio { grid-template-columns: minmax(0, 2.2fr) minmax(0, 1fr); }
+.portfolio-about__row--services { grid-template-columns: minmax(0, 1.32fr) minmax(0, 1fr); }
+.portfolio-about__row--education { grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); }
+.portfolio-about__card, .portfolio-about__image { min-width: 0; border-radius: .75rem; }
+.portfolio-about__card { padding: clamp(.8rem, 1.3vw, 1.55rem); background: var(--foreground); }
+.portfolio-about__image { position: relative; overflow: hidden; margin: 0; }
+.portfolio-about__portrait { background: #680b14; }
+.portfolio-about__portrait img { filter: saturate(.65) contrast(1.08) brightness(.8); }
+.portfolio-about__portrait::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(110deg, #7f0612a8, transparent 70%);
+  mix-blend-mode: multiply;
+  pointer-events: none;
+}
+.portfolio-about__heading { margin: 0 0 .6rem; font: 500 clamp(1.15rem, 2vw, 2rem)/1.14 var(--font-title); }
+.portfolio-about__copy, .portfolio-about__services dd, .portfolio-about__school {
+  font-size: clamp(.875rem, 1.25vw, 1.25rem);
+  line-height: 1.32;
+}
+.portfolio-about__copy { margin: 0; }
+.portfolio-about__services { display: grid; gap: .65rem; margin: 0; }
+.portfolio-about__services > div { display: grid; grid-template-columns: minmax(7.2rem, .9fr) minmax(0, 1.65fr); gap: .4rem; }
+.portfolio-about__services dt { font: 500 clamp(.95rem, 1.25vw, 1.25rem)/1.25 var(--font-title); }
+.portfolio-about__services dd { margin: 0; }
+.portfolio-about__school { display: flex; align-items: baseline; gap: .45rem; justify-content: space-between; }
+.portfolio-about__school + .portfolio-about__school { margin-top: .6rem; }
+
+@media (width < 48rem) {
+  .portfolio-about { margin-top: .5rem; }
+  .portfolio-about__row { grid-template-columns: minmax(0, 1fr); }
+  .portfolio-about__row--services > figure { grid-row: 2; }
+  .portfolio-about__image { border-radius: .4rem; }
+  .portfolio-about__card { border-radius: .45rem; }
+  .portfolio-about__portrait { aspect-ratio: 1.82; }
+  .portfolio-about__portrait img { object-position: center 32%; }
+  .portfolio-about__services { gap: .5rem; }
+  .portfolio-about__school + .portfolio-about__school { margin-top: .45rem; }
+  .portfolio-about__services > div, .portfolio-about__school { display: block; }
+  .portfolio-about__services dd { margin-top: .25rem; }
+  .portfolio-about__school time { display: block; padding-left: .8rem; }
+  .portfolio-about__school time::before { content: "• "; }
+}

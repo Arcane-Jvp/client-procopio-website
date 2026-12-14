@@ -1,8 +1,7 @@
-import { useMemo, useEffect } from "react";
+import { ChevronDown } from "lucide-react";
 import { generatePath, useParams, Link } from "react-router-dom";
 
-import {projects} from "@/data/projects";
-import type { ProjectItem } from "@/data/projects";
+import { portfolioProjects as projects } from "@/data/projects/previewProjects";
 import { SITE } from "@/data/site";
 import { PROJECT_ROUTE } from "@/routes";
 
@@ -11,33 +10,32 @@ import ColorPalette from "@/components/molecule/ColorPalette";
 import ProjectHeader from "@/components/organism/ProjectHeader";
 import CachedImage from "@/components/atom/OtimizedImage";
 import ProjectGallery from "@/components/molecule/ProjectGallery";
+import ProjectShowcase from "@/components/molecule/ProjectShowcase";
 import ProjectFeedback from "@/components/molecule/ProjectFeedback";
 import SEO from "@/components/molecule/Seo";
+
+// Matches the detail grid: full column until lg, then 1.25 out of 2.25 tracks.
+const POSTER_SIZES = "(width < 48rem) 90vw, (width < 64rem) 80vw, (width < 125rem) calc(44.45vw - 9px), 880px";
 
 export default function ProjectPage() {
   const { id } = useParams<{ id?: string }>();
 
-  // Scroll to top when component mounts or id changes
-  useEffect(() => {
-    window.scrollTo({ top: 0 });
-  }, [id]);
-
-  const project = useMemo<ProjectItem | undefined>(
-    () => projects.find((p) => p.id === id),
-    [id]
-  );
+  const project = projects.find((item) => item.id === id);
 
   if (!project) {
     return (
-      <main className="max-w-4xl mx-auto p-6">
-        <h1 className="text-2xl font-semibold mb-4">Projeto não encontrado</h1>
-        <p className="mb-4">
-          Não foi possível localizar o projeto com ID “{id}”.
-        </p>
-        <Link to="/projetos" className="text-primary underline">
-          Voltar para projetos
-        </Link>
-      </main>
+      <>
+        <SEO title="Projeto não encontrado" noindex />
+        <section className="portfolio-page-offset max-w-4xl mx-auto p-6">
+          <h1 className="text-2xl font-semibold mb-4">Projeto não encontrado</h1>
+          <p className="mb-4">
+            Não foi possível localizar o projeto com ID “{id}”.
+          </p>
+          <Link to="/#projetos" className="text-primary underline">
+            Voltar para projetos
+          </Link>
+        </section>
+      </>
     );
   }
 
@@ -78,45 +76,48 @@ export default function ProjectPage() {
         image={typeof project.src === "string" ? project.src : undefined}
         url={new URL(generatePath(PROJECT_ROUTE, { id: project.id }), SITE.url).href}
         type="article"
+        noindex={project.draft}
         schema={projectSchema}
       />
-      <main className="max-w-400 min-h-[calc(100vh-4rem)] mwdt p-5 mt-16 text-primary space-y-4">
+      <section className="portfolio-frame portfolio-page-offset flex min-h-[calc(100svh-var(--portfolio-nav-height))] flex-col gap-2.5 pb-6 pt-2 text-primary md:gap-4 md:pb-12 md:pt-4">
         <ProjectHeader
           projectId={project.id}
           prevProject={prevProject}
           nextProject={nextProject}
         />
 
-        <div className="flex items-stretch justify-center max-lg:space-y-4 lg:space-x-4 max-lg:flex-col">
+        {project.draft && <p className="rounded-xl bg-foreground p-4 text-sm">Prévia editorial. Materiais provisórios, não publicados.</p>}
+        <div className="grid items-stretch gap-2.5 md:gap-4 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]">
           {typeof project.src === "string" ? (
             <CachedImage
               src={project.src}
               srcSet={project.srcSet}
               placeholderSrc={project.placeholderSrc}
-              sizes={project.sizes}
+              sizes={POSTER_SIZES}
               alt={altText}
               objectFit="contain"
-              containerClassName="lg:max-w-170"
+              aspectRatio="1 / 1.414"
+              containerClassName="self-start rounded-md md:rounded-xl bg-foreground"
             />
           ) : (
             <div
               role="img"
               aria-label={altText}
-              className="p-6 lg:max-w-170 w-full h-full bg-foreground rounded-xl"
+              className="grid w-full place-items-center self-start rounded-md bg-foreground px-[17%] py-3 md:rounded-xl md:p-6"
             >
               {project.src}
             </div>
           )}
 
-          <div className="space-y-4 flex items-stretch flex-col">
+          <div className="min-w-0 gap-2.5 md:gap-4 flex items-stretch flex-col">
             <ProjectDescription
               title={project.title}
               description={project.description ?? undefined}
             />
             <ColorPalette
-              colors={project.content?.palette as string[] | undefined}
+              colors={project.content?.palette}
             />
-            {project.content?.comments && (
+            {!!project.content?.comments?.length && (
               <ProjectFeedback
                 comments={project.content?.comments ?? []}
                 headingId="feedback-heading"
@@ -125,13 +126,23 @@ export default function ProjectPage() {
           </div>
 
         </div>
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          <ProjectGallery
-            galleryImages={project.content?.galleryImages || []}
-            altText={altText}
-          />
-        </div>
-      </main>
+        <ProjectShowcase
+          typography={project.content?.typography}
+          typographyColors={project.content?.typographyColors}
+          mockups={project.content?.mockups}
+        />
+        {!!project.content?.galleryImages?.length && (
+          <details key={project.id} className="group rounded-md bg-foreground md:rounded-xl">
+            <summary id="project-process" className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 rounded-md px-3 py-2 font-title focus-visible:outline-2 focus-visible:outline-offset-[-2px] [&::-webkit-details-marker]:hidden md:px-4">
+              Processo do projeto
+              <ChevronDown size={18} className="shrink-0 group-open:rotate-180" aria-hidden="true" />
+            </summary>
+            <div className="grid grid-cols-1 gap-4 p-3 md:grid-cols-3 md:p-4">
+              <ProjectGallery galleryImages={project.content.galleryImages} altText={altText} />
+            </div>
+          </details>
+        )}
+      </section>
     </>
   );
 }

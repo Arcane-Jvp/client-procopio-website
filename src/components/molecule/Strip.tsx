@@ -1,3 +1,4 @@
+import { Pause, Play } from "lucide-react";
 import {
   useLayoutEffect,
   useRef,
@@ -13,9 +14,9 @@ const ANIMATION_SPEED_PX_PER_SEC = 80;
 const MIN_ANIMATION_DURATION = 6;
 const DURATION_CHANGE_THRESHOLD = 0.05;
 const DISTANCE_CHANGE_THRESHOLD = 1;
-const STRIP_VERTICAL_PADDING = "py-3.5";
+const STRIP_VERTICAL_PADDING = "py-2 md:py-3.5";
 const ITEM_HORIZONTAL_PADDING = "px-5.5";
-const ITEM_TEXT_SIZE = "text-lg";
+const ITEM_TEXT_SIZE = "text-[13px] md:text-lg";
 
 interface MarqueeConfig {
   repeats: number;
@@ -37,7 +38,7 @@ interface StripItemProps {
 const StripItem = memo(({ text, keyPrefix, index }: StripItemProps) => (
   <span
     key={`${keyPrefix}-${index}`}
-    className={`strip-item inline-block text-primary ${ITEM_TEXT_SIZE} ${ITEM_HORIZONTAL_PADDING} whitespace-nowrap`}
+    className={`strip-item inline-block text-on-accent ${ITEM_TEXT_SIZE} ${ITEM_HORIZONTAL_PADDING} whitespace-nowrap`}
   >
     {text}
   </span>
@@ -46,6 +47,7 @@ const StripItem = memo(({ text, keyPrefix, index }: StripItemProps) => (
 StripItem.displayName = "StripItem";
 
 export default function Strip() {
+  const [paused, setPaused] = useState(false);
   const wrapperRef = useRef<HTMLDivElement | null>(null);
   const containerRef = useRef<HTMLDivElement | null>(null);
   const measureRef = useRef<HTMLDivElement | null>(null);
@@ -157,7 +159,7 @@ export default function Strip() {
   return (
     <div
       ref={wrapperRef}
-      className="w-full overflow-hidden my-8"
+      className="relative w-full overflow-hidden my-3 md:my-8"
       style={{ height: wrapperHeight ? `${wrapperHeight}px` : undefined }}
     >
       <div
@@ -187,12 +189,10 @@ export default function Strip() {
 
         <div
           className="strip-viewport overflow-hidden"
-          tabIndex={0}
-          aria-label="Marquee de títulos"
-          role="group"
+          aria-hidden="true"
         >
           <div
-            className="strip-track flex items-center"
+            className={`strip-track flex items-center ${paused ? "strip-paused" : ""}`}
             role="presentation"
             aria-hidden="true"
             style={trackStyle}
@@ -220,6 +220,14 @@ export default function Strip() {
           </div>
         </div>
       </div>
+      <button
+        type="button"
+        onClick={() => setPaused((current) => !current)}
+        aria-label={paused ? "Retomar animação da faixa" : "Pausar animação da faixa"}
+        className="absolute right-2 top-1/2 grid size-11 -translate-y-1/2 place-items-center rounded bg-accent/95 text-on-accent focus-visible:outline-2 focus-visible:outline-offset-[-2px] motion-reduce:hidden"
+      >
+        {paused ? <Play size={15} aria-hidden /> : <Pause size={15} aria-hidden />}
+      </button>
     </div>
   );
 }

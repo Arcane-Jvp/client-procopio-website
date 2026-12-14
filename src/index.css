@@ -27,6 +27,10 @@
 
   background-color: var(--background);
 
+  --portfolio-axis: min(80%, 100rem);
+  --portfolio-nav-height: clamp(4rem, 4.7vw, 6rem);
+  --portfolio-on-accent: #fff;
+
   --obvia: "Obvia", sans-serif;
   --forma-djr: "FormaDJRMicro", sans-serif;
 
@@ -68,6 +72,7 @@
 
   --color-background: var(--background);
   --color-accent: var(--accent);
+  --color-on-accent: var(--portfolio-on-accent);
   --color-accent-tint: var(--accent-tint);
   --color-accent-muted: var(--accent-muted);
   --color-primary: var(--primary);
@@ -84,9 +89,18 @@
   --font-body: var(--forma-djr);
 }
 
-.mwdt {
-  @apply max-w-350 w-full mx-auto;
-  &.footer {
-    @apply max-w-360;
+.portfolio-frame {
+  width: var(--portfolio-axis);
+  margin-inline: auto;
+}
+
+.portfolio-page-offset {
+  margin-top: var(--portfolio-nav-height);
+}
+
+@media (width < 48rem) {
+  :root {
+    --portfolio-axis: 90%;
+    --portfolio-nav-height: 3rem;
   }
 }

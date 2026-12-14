@@ -29,7 +29,7 @@ test("project canonical and share URLs match the public project route", async (t
         const metadata = {
           canonical: html.match(/<link rel="canonical" href="([^"]+)"/u)?.[1],
           openGraph: html.match(/<meta property="og:url" content="([^"]+)"/u)?.[1],
-          twitter: html.match(/<meta property="twitter:url" content="([^"]+)"/u)?.[1],
+          twitter: html.match(/<meta name="twitter:url" content="([^"]+)"/u)?.[1],
         };
         assert.deepEqual(metadata, {
           canonical: expected,

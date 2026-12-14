@@ -5,9 +5,9 @@ import React, { useCallback, useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 
 const NAV_LINKS = [
-  { id: "sobre", label: "Sobre", href: "/#sobre" },
-  { id: "projetos", label: "Projetos", href: "/#projetos" },
   { id: "contato", label: "Contato", href: "/#contato" },
+  { id: "projetos", label: "Projetos", href: "/#projetos" },
+  { id: "sobre", label: "Sobre", href: "/#sobre" },
 ] as const;
 
 const SELECTOR_FOCUSABLE =
@@ -28,7 +28,7 @@ function ThemeToggle({
       aria-label="Alternar tema"
       title="Alternar tema"
       aria-pressed={effective === "dark"}
-      className="p-1 px-3 py-3 rounded hover:bg-primary/5 focus:bg-primary/5 cursor-pointer"
+      className="p-1 px-3 py-3 rounded hover:bg-on-accent/10 focus-visible:outline-2 focus-visible:outline-offset-2 cursor-pointer"
     >
       {effective === "dark" ? (
         <Sun className="w-6 h-6" aria-hidden="true" />
@@ -41,12 +41,12 @@ function ThemeToggle({
 
 interface MobileMenuProps {
   isOpen: boolean;
-  onClose: () => void;
+  onClose: (restoreFocus?: boolean) => void;
   effectiveTheme: string;
 }
 
 function MobileMenu({ isOpen, onClose, effectiveTheme }: MobileMenuProps) {
-  const firstLinkRef = useRef<HTMLLIElement | null>(null);
+  const firstLinkRef = useRef<HTMLAnchorElement | null>(null);
   const menuRef = useRef<HTMLDivElement | null>(null);
   const { toggle: toggleTheme } = useTheme();
 
@@ -59,6 +59,7 @@ function MobileMenu({ isOpen, onClose, effectiveTheme }: MobileMenuProps) {
 
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
+        e.preventDefault();
         onClose();
         return;
       }
@@ -93,25 +94,27 @@ function MobileMenu({ isOpen, onClose, effectiveTheme }: MobileMenuProps) {
   return (
     <>
       <div
-        className="fixed inset-0 top-16 bg-black/40 md:hidden z-30"
-        onClick={onClose}
+        className="fixed inset-0 top-[var(--portfolio-nav-height)] bg-black/40 md:hidden z-30"
+        onClick={() => onClose()}
         aria-hidden="true"
       />
-      <div className="fixed left-4 right-4 top-20 md:hidden z-40">
+      <div className="fixed left-4 right-4 top-[calc(var(--portfolio-nav-height)+0.5rem)] md:hidden z-40">
         <div
           id="mobile-menu"
           ref={menuRef}
-          className="bg-accent/95 backdrop-blur-sm rounded-lg divide-y divide-primary/10 overflow-hidden transform transition duration-200 ease-out"
-          role="menu"
+          className="bg-accent rounded-lg max-h-[calc(100dvh-var(--portfolio-nav-height)-1rem)] overflow-y-auto overscroll-contain"
+          role="dialog"
+          aria-modal="true"
           aria-label="Menu móvel"
         >
-          <ul className="flex flex-col gap-0 p-2 font-title text-base text-primary">
+          <ul className="flex flex-col gap-0 p-2 font-title text-base text-on-accent">
             {NAV_LINKS.map((link, index) => (
-              <li key={link.id} ref={index === 0 ? firstLinkRef : null}>
+              <li key={link.id}>
                 <Link
+                  ref={index === 0 ? firstLinkRef : null}
                   to={link.href}
-                  className="block w-full px-4 py-3 rounded hover:bg-primary/5 focus:bg-primary/5 focus:outline-none"
-                  onClick={onClose}
+                  className="block w-full px-4 py-3 rounded hover:bg-on-accent/10 focus-visible:outline-2 focus-visible:outline-offset-[-2px]"
+                  onClick={() => onClose(false)}
                 >
                   {link.label}
                 </Link>
@@ -126,7 +129,7 @@ function MobileMenu({ isOpen, onClose, effectiveTheme }: MobileMenuProps) {
                 }}
                 aria-label="Alternar tema"
                 aria-pressed={effectiveTheme === "dark"}
-                className="w-full text-left flex items-center gap-3 px-4 py-3 hover:bg-primary/5 focus:bg-primary/5 focus:outline-none"
+                className="w-full text-left flex items-center gap-3 px-4 py-3 rounded hover:bg-on-accent/10 focus-visible:outline-2 focus-visible:outline-offset-[-2px]"
               >
                 {effectiveTheme === "dark" ? (
                   <Sun className="w-6 h-6" aria-hidden="true" />
@@ -146,6 +149,11 @@ function MobileMenu({ isOpen, onClose, effectiveTheme }: MobileMenuProps) {
 export default function Navbar() {
   const { effective, toggle } = useTheme();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const mobileToggleRef = useRef<HTMLButtonElement>(null);
+  const closeMobile = useCallback((restoreFocus = true) => {
+    setMobileOpen(false);
+    if (restoreFocus) mobileToggleRef.current?.focus();
+  }, []);
   const prevBodyOverflowRef = useRef<string>("");
 
   const scrollToTop = useCallback(() => {
@@ -202,22 +210,22 @@ export default function Navbar() {
 
   return (
     <>
-      <div className="fixed top-0 left-0 right-0 h-16 z-50 bg-accent">
-        <div className="w-full px-8 h-full flex items-center justify-between text-primary">
+      <div data-fixed-navbar className="fixed top-0 left-0 right-0 h-[var(--portfolio-nav-height)] z-50 bg-accent">
+        <div className="w-full px-3 md:px-8 h-full flex items-center justify-between text-on-accent">
           <Link
             to="/"
             onClick={scrollToTop}
-            className="w-15"
+            className="flex min-h-11 w-11 items-center rounded focus-visible:outline-2 focus-visible:outline-offset-2 md:w-15"
             aria-label="Voltar ao topo"
           >
-            <Logo className="w-full text-primary" ariaLabel="Logo" />
+            <Logo className="w-full" ariaLabel="Logo" />
           </Link>
 
-          <nav className="hidden md:block">
-            <ul className="flex gap-30 font-title text-lg">
+          <nav aria-label="Navegação principal" className="hidden md:block">
+            <ul className="flex gap-6 lg:gap-20 xl:gap-30 font-title text-lg">
               {NAV_LINKS.map((link) => (
                 <li key={link.id}>
-                  <Link to={link.href} className="px-4 py-2 rounded hover:bg-primary/5 focus:bg-primary/5">
+                  <Link to={link.href} className="px-4 py-2 rounded hover:bg-on-accent/10 focus-visible:outline-2 focus-visible:outline-offset-2">
                     {link.label}
                   </Link>
                 </li>
@@ -228,10 +236,12 @@ export default function Navbar() {
           <div className="flex items-center gap-2">
             <button
               type="button"
-              className="md:hidden p-2 rounded focus:outline-none focus:ring-2 focus:ring-primary/10"
+              ref={mobileToggleRef}
+              className="md:hidden min-h-11 min-w-11 p-2 rounded focus-visible:outline-2 focus-visible:outline-offset-[-2px]"
               onClick={() => handleMobileToggle()}
               onKeyDown={handleMobileMenuKeyDown}
               aria-controls="mobile-menu"
+              aria-haspopup="dialog"
               aria-expanded={mobileOpen}
               aria-label={mobileOpen ? "Fechar menu" : "Abrir menu"}
             >
@@ -251,7 +261,7 @@ export default function Navbar() {
 
       <MobileMenu
         isOpen={mobileOpen}
-        onClose={() => handleMobileToggle(false)}
+        onClose={closeMobile}
         effectiveTheme={effective}
       />
     </>

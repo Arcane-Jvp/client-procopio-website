@@ -15,9 +15,13 @@ export interface ProjectItem {
   src: string | ReactNode;
   alt?: string;
   title?: string;
+  draft?: boolean;
   description?: string;
   content?: {
     palette?: string[];
+    typography?: string[];
+    typographyColors?: string[];
+    mockups?: { title: string; image?: ResponsiveImageUrls; aspectRatio?: string }[];
     galleryImages?: { title: string; image: ResponsiveImageUrls; layout?: { height?: 'full' | 'half'; splitWithNext?: boolean; padding?: string } }[];
     comments?: { name: string; date: string; comment: string; photo: ResponsiveImageUrls }[];
   };
@@ -36,6 +40,13 @@ export const projects: ProjectItem[] = [
       "Projeto desenvolvido na disciplina de Introdução à Tipografia. Objetivo: criar um retrato tipográfico do personagem principal do filme Em Ritmo de Fuga (Baby Driver). Construção da imagem utilizando apenas frases, palavras e atributos que representam a persona do personagem. A composição explora o contraste entre cores vibrantes e a silhueta escura. Resultado: peça que une linguagem textual e identidade visual, mostrando a tipografia como forma expressiva.",
     content: {
       palette: ["#1D1D1B", "#D93250", "#E0D8A3", "#D7D0BE"],
+      typography: ["Gunsplay"],
+      typographyColors: ["#D93250"],
+      mockups: [
+        { title: "Pôster emoldurado", aspectRatio: "1 / 1" },
+        { title: "Pôster curvado", aspectRatio: "4 / 3" },
+        { title: "Pôster instalado", aspectRatio: "1 / 1" },
+      ],
       galleryImages: projectsGallery.babyDriver,
     },
   },
@@ -71,6 +82,9 @@ export const projects: ProjectItem[] = [
       "Peça gráfica inspirada no modelo Porsche 911 GT3. A imagem do veículo foi capturada no jogo Forza Horizon 5. Todas informações utilizadas foram baseadas no site oficial da Porsche, garantindo autenticidade. A composição destaca o caráter esportivo do modelo por meio de: > Paleta de cores quase monocromática. > Equilíbrio visual. > Clareza informativa. Resultado: pôster que une simplicidade estética e valorização dos atributos do veículo.",
     content: {
       palette: ["#46518C", "#79A2F2", "#57B7F2", "#D96704", "#F2F2F2"],
+      typography: ["Uniwars"],
+      typographyColors: ["#57B7F2"],
+      mockups: [{"title": "Pôster na parede"}, {"title": "Pôster em suporte de rua"}, {"title": "Pôster em painel"}],
       galleryImages: projectsGallery.porsche,
     },
   },
@@ -83,6 +97,9 @@ export const projects: ProjectItem[] = [
       "Pôster desenvolvido em parceria com o artista Itzo responsável pela ilustração do personagem Hazard. Projeto criado para divulgar o RPG Mundo Titânico, ainda em produção. A composição explora: > Uso expressivo da tipografia. > Forte contraste de cores para destaque visual. > Aplicação de texturas para dar identidade e diferenciação. Resultado: peça promocional que valoriza o personagem principal e fortalece a divulgação do universo do RPG.",
     content: {
       palette: ["#3B0273", "#2E0259", "#F2E638", "#F20505", "#A60303"],
+      typography: ["Rocky Compressed", "Vicente"],
+      typographyColors: ["#3B0273", "#F20505"],
+      mockups: [{"title": "Pôster em painel"}, {"title": "Pôster curvado"}, {"title": "Pôster instalado"}],
       galleryImages: projectsGallery.hazard,
     },
   },
