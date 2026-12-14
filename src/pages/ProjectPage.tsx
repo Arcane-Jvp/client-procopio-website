@@ -8,14 +8,11 @@ import { PROJECT_ROUTE } from "@/routes";
 import ProjectDescription from "@/components/molecule/ProjectDescription";
 import ColorPalette from "@/components/molecule/ColorPalette";
 import ProjectHeader from "@/components/organism/ProjectHeader";
-import CachedImage from "@/components/atom/OtimizedImage";
+import ResponsiveImage from "@/components/atom/ResponsiveImage";
 import ProjectGallery from "@/components/molecule/ProjectGallery";
 import ProjectShowcase from "@/components/molecule/ProjectShowcase";
 import ProjectFeedback from "@/components/molecule/ProjectFeedback";
 import SEO from "@/components/molecule/Seo";
-
-// Matches the detail grid: full column until lg, then 1.25 out of 2.25 tracks.
-const POSTER_SIZES = "(width < 48rem) 90vw, (width < 64rem) 80vw, (width < 125rem) calc(44.45vw - 9px), 880px";
 
 export default function ProjectPage() {
   const { id } = useParams<{ id?: string }>();
@@ -89,11 +86,13 @@ export default function ProjectPage() {
         {project.draft && <p className="rounded-xl bg-foreground p-4 text-sm">Prévia editorial. Materiais provisórios, não publicados.</p>}
         <div className="grid items-stretch gap-2.5 md:gap-4 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]">
           {typeof project.src === "string" ? (
-            <CachedImage
+            <ResponsiveImage
               src={project.src}
               srcSet={project.srcSet}
               placeholderSrc={project.placeholderSrc}
-              sizes={POSTER_SIZES}
+              sizes={project.sizes}
+              loading="eager"
+              fetchPriority="high"
               alt={altText}
               objectFit="contain"
               aspectRatio="1 / 1.414"

@@ -1,4 +1,4 @@
-import CachedImage from "@/components/atom/OtimizedImage";
+import ResponsiveImage from "@/components/atom/ResponsiveImage";
 import { getContrastingTextColor } from "@/utils/colorConversion";
 import type { ProjectItem } from "@/data/projects";
 
@@ -31,7 +31,7 @@ export default function ProjectShowcase({ typography, typographyColors, mockups 
             {mockups.map(({ title, image, aspectRatio = "1 / 1" }) => (
               <figure key={title} className="min-w-0 overflow-hidden rounded-sm bg-foreground-tint">
                 {image ? (
-                  <CachedImage {...image} alt={title} aspectRatio={aspectRatio} objectFit="contain" />
+                  <ResponsiveImage {...image} alt={title} aspectRatio={aspectRatio} objectFit="contain" />
                 ) : (
                   <div className="grid place-items-center bg-foreground-tint px-4 text-center" style={{ aspectRatio }} aria-hidden="true">
                     <span className="font-title text-lg">Imagem provisória</span>

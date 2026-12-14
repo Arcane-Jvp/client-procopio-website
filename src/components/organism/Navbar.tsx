@@ -1,7 +1,7 @@
 import { Sun, Moon, Menu, X } from "lucide-react";
 import { useTheme } from "@/contexts/useTheme";
 import Logo from "@/components/atom/Logo";
-import React, { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 
 const NAV_LINKS = [
@@ -13,50 +13,32 @@ const NAV_LINKS = [
 const SELECTOR_FOCUSABLE =
   'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
-function ThemeToggle({
-  isThemeKeyDown,
-}: {
-  isThemeKeyDown: (e: React.KeyboardEvent<HTMLButtonElement>) => void;
-}) {
+function ThemeToggle({ onClose }: { onClose?: () => void }) {
   const { effective, toggle } = useTheme();
+  const Icon = effective === "dark" ? Sun : Moon;
 
   return (
     <button
       type="button"
-      onClick={toggle}
-      onKeyDown={isThemeKeyDown}
+      onClick={() => { onClose?.(); toggle(); }}
       aria-label="Alternar tema"
-      title="Alternar tema"
+      title={onClose ? undefined : "Alternar tema"}
       aria-pressed={effective === "dark"}
-      className="p-1 px-3 py-3 rounded hover:bg-on-accent/10 focus-visible:outline-2 focus-visible:outline-offset-2 cursor-pointer"
+      className={onClose
+        ? "w-full text-left flex items-center gap-3 px-4 py-3 rounded hover:bg-on-accent/10 focus-visible:outline-2 focus-visible:outline-offset-[-2px]"
+        : "p-1 px-3 py-3 rounded hover:bg-on-accent/10 focus-visible:outline-2 focus-visible:outline-offset-2 cursor-pointer"}
     >
-      {effective === "dark" ? (
-        <Sun className="w-6 h-6" aria-hidden="true" />
-      ) : (
-        <Moon className="w-6 h-6" aria-hidden="true" />
-      )}
+      <Icon className="w-6 h-6" aria-hidden="true" />
+      {onClose && <span>Alternar tema</span>}
     </button>
   );
 }
 
-interface MobileMenuProps {
-  isOpen: boolean;
-  onClose: (restoreFocus?: boolean) => void;
-  effectiveTheme: string;
-}
-
-function MobileMenu({ isOpen, onClose, effectiveTheme }: MobileMenuProps) {
+function MobileMenu({ onClose }: { onClose: (restoreFocus?: boolean) => void }) {
   const firstLinkRef = useRef<HTMLAnchorElement | null>(null);
   const menuRef = useRef<HTMLDivElement | null>(null);
-  const { toggle: toggleTheme } = useTheme();
-
   useEffect(() => {
-    if (isOpen) firstLinkRef.current?.focus();
-  }, [isOpen]);
-
-  useEffect(() => {
-    if (!isOpen) return;
-
+    firstLinkRef.current?.focus();
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
         e.preventDefault();
@@ -87,9 +69,7 @@ function MobileMenu({ isOpen, onClose, effectiveTheme }: MobileMenuProps) {
 
     document.addEventListener("keydown", handleKeyDown);
     return () => document.removeEventListener("keydown", handleKeyDown);
-  }, [isOpen, onClose]);
-
-  if (!isOpen) return null;
+  }, [onClose]);
 
   return (
     <>
@@ -120,25 +100,7 @@ function MobileMenu({ isOpen, onClose, effectiveTheme }: MobileMenuProps) {
                 </Link>
               </li>
             ))}
-            <li>
-              <button
-                type="button"
-                onClick={() => {
-                  onClose();
-                  toggleTheme();
-                }}
-                aria-label="Alternar tema"
-                aria-pressed={effectiveTheme === "dark"}
-                className="w-full text-left flex items-center gap-3 px-4 py-3 rounded hover:bg-on-accent/10 focus-visible:outline-2 focus-visible:outline-offset-[-2px]"
-              >
-                {effectiveTheme === "dark" ? (
-                  <Sun className="w-6 h-6" aria-hidden="true" />
-                ) : (
-                  <Moon className="w-6 h-6" aria-hidden="true" />
-                )}
-                <span>Alternar tema</span>
-              </button>
-            </li>
+            <li><ThemeToggle onClose={onClose} /></li>
           </ul>
         </div>
       </div>
@@ -147,66 +109,27 @@ function MobileMenu({ isOpen, onClose, effectiveTheme }: MobileMenuProps) {
 }
 
 export default function Navbar() {
-  const { effective, toggle } = useTheme();
   const [mobileOpen, setMobileOpen] = useState(false);
   const mobileToggleRef = useRef<HTMLButtonElement>(null);
   const closeMobile = useCallback((restoreFocus = true) => {
     setMobileOpen(false);
     if (restoreFocus) mobileToggleRef.current?.focus();
   }, []);
-  const prevBodyOverflowRef = useRef<string>("");
-
-  const scrollToTop = useCallback(() => {
-    window.scrollTo(0, 0);
-  }, []);
-
-  const handleMobileToggle = useCallback((next?: boolean) => {
-    setMobileOpen((prev) => (typeof next === "boolean" ? next : !prev));
-  }, []);
-
-  const handleThemeKeyDown = useCallback(
-    (e: React.KeyboardEvent<HTMLButtonElement>) => {
-      if (e.key === "Enter" || e.key === " ") {
-        e.preventDefault();
-        toggle();
-      }
-    },
-    [toggle],
-  );
-
-  const handleMobileMenuKeyDown = useCallback(
-    (e: React.KeyboardEvent<HTMLButtonElement>) => {
-      if (e.key === "Enter" || e.key === " ") {
-        e.preventDefault();
-        handleMobileToggle();
-      }
-    },
-    [handleMobileToggle],
-  );
-
   useEffect(() => {
-    const handleResize = () => {
-      if (window.innerWidth >= 768) setMobileOpen(false);
-    };
+    if (!mobileOpen) return;
+    const body = document.body;
+    const previousOverflow = body.style.overflow;
+    body.style.overflow = "hidden";
 
-    window.addEventListener("resize", handleResize);
-    return () => window.removeEventListener("resize", handleResize);
-  }, []);
-
-  useEffect(() => {
-    if (typeof document === "undefined") return;
-
-    if (mobileOpen) {
-      prevBodyOverflowRef.current = document.body.style.overflow || "";
-      document.body.style.overflow = "hidden";
-    } else {
-      document.body.style.overflow = prevBodyOverflowRef.current;
-    }
-
+    const desktop = window.matchMedia("(min-width: 48rem)");
+    const closeOnDesktop = () => { if (desktop.matches) closeMobile(false); };
+    desktop.addEventListener("change", closeOnDesktop);
+    closeOnDesktop();
     return () => {
-      document.body.style.overflow = prevBodyOverflowRef.current;
+      desktop.removeEventListener("change", closeOnDesktop);
+      body.style.overflow = previousOverflow;
     };
-  }, [mobileOpen]);
+  }, [mobileOpen, closeMobile]);
 
   return (
     <>
@@ -214,7 +137,7 @@ export default function Navbar() {
         <div className="w-full px-3 md:px-8 h-full flex items-center justify-between text-on-accent">
           <Link
             to="/"
-            onClick={scrollToTop}
+            onClick={() => window.scrollTo(0, 0)}
             className="flex min-h-11 w-11 items-center rounded focus-visible:outline-2 focus-visible:outline-offset-2 md:w-15"
             aria-label="Voltar ao topo"
           >
@@ -238,9 +161,8 @@ export default function Navbar() {
               type="button"
               ref={mobileToggleRef}
               className="md:hidden min-h-11 min-w-11 p-2 rounded focus-visible:outline-2 focus-visible:outline-offset-[-2px]"
-              onClick={() => handleMobileToggle()}
-              onKeyDown={handleMobileMenuKeyDown}
-              aria-controls="mobile-menu"
+              onClick={() => setMobileOpen((open) => !open)}
+              aria-controls={mobileOpen ? "mobile-menu" : undefined}
               aria-haspopup="dialog"
               aria-expanded={mobileOpen}
               aria-label={mobileOpen ? "Fechar menu" : "Abrir menu"}
@@ -253,17 +175,13 @@ export default function Navbar() {
             </button>
 
             <div className="w-15 hidden md:flex items-end justify-end">
-              <ThemeToggle isThemeKeyDown={handleThemeKeyDown} />
+              <ThemeToggle />
             </div>
           </div>
         </div>
       </div>
 
-      <MobileMenu
-        isOpen={mobileOpen}
-        onClose={closeMobile}
-        effectiveTheme={effective}
-      />
+      {mobileOpen && <MobileMenu onClose={closeMobile} />}
     </>
   );
 }

@@ -1,13 +1,7 @@
 import Logo from "@/components/atom/Logo";
-import CachedImage from "@/components/atom/OtimizedImage";
-import { getResponsiveImageUrls } from "@/utils/cloudinary";
+import ResponsiveImage from "@/components/atom/ResponsiveImage";
+import { coverPortrait } from "@/data/coverPortrait";
 import "./Hero.css";
-
-// Temporary: replace with the approved, transparent 1.8 cover portrait.
-const coverPortrait = getResponsiveImageUrls(
-  { publicId: "Copio_kphmvi.jpg", size: "large" },
-  "(max-width: 767px) 100vw, 55vw",
-);
 
 export default function Hero() {
   return (
@@ -32,7 +26,7 @@ export default function Hero() {
       </div>
       <p className="portfolio-cover__tagline">Um pequeno passo<br />para um futuro<br />mais criativo</p>
       <div className="portfolio-cover__portrait" aria-hidden="true">
-        <CachedImage
+        <ResponsiveImage
           {...coverPortrait}
           alt=""
           loading="eager"

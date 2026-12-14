@@ -1,6 +1,6 @@
 import type { FC } from "react";
 import type { ProjectItem } from "@/data/projects";
-import CachedImage from "@/components/atom/OtimizedImage";
+import ResponsiveImage from "@/components/atom/ResponsiveImage";
 
 type Comment = NonNullable<NonNullable<ProjectItem["content"]>["comments"]>[number];
 
@@ -32,7 +32,7 @@ const ProjectFeedback: FC<Props> = ({ comments = [], headingId = "feedback-headi
                         >
                             <div className="flex space-x-4">
                                 <div className="rounded-full overflow-hidden shrink-0 size-10 md:size-12">
-                                    <CachedImage
+                                    <ResponsiveImage
                                         src={comment.photo.src}
                                         srcSet={comment.photo.srcSet}
                                         placeholderSrc={comment.photo.placeholderSrc}

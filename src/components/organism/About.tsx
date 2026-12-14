@@ -1,38 +1,26 @@
 import { getResponsiveImageUrls } from "@/utils/cloudinary";
-import CachedImage from "@/components/atom/OtimizedImage";
+import ResponsiveImage from "@/components/atom/ResponsiveImage";
 import "./About.css";
 
 // Temporary portrait from the existing portfolio; replace with the approved 1.8 portrait.
-const profileImage = getResponsiveImageUrls(
-  {
-    publicId: "Copio_kphmvi.jpg",
-    size: "medium",
-    transformations: {
-      c: "crop",
-      x: "0",
-      y: "75",
-      w: "800",
-      h: "500",
-    },
-  },
-  "(width < 48rem) 90vw, min(25vw, 31rem)",
-);
+const profileImage = getResponsiveImageUrls({
+  publicId: "Copio_kphmvi.jpg",
+  fallbackWidth: 800,
+  crop: { x: 0, y: 75, w: 800, h: 500 },
+  sizes: "(width < 48rem) 90vw, min(25vw, 31rem)",
+});
 
-const notebookImage = getResponsiveImageUrls(
-  {
-    publicId: "Card_xwv1hp.png",
-    size: "medium",
-  },
-  "(max-width: 1024px) 100vw, 50vw",
-);
+const notebookImage = getResponsiveImageUrls({
+  publicId: "Card_xwv1hp.png",
+  fallbackWidth: 1024,
+  sizes: "(width < 48rem) 90vw, min(46vw, 57rem)",
+});
 
-const stickerImage = getResponsiveImageUrls(
-  {
-    publicId: "Card_adesivo_uqegwn.png",
-    size: "medium",
-  },
-  "(max-width: 1024px) 100vw, 33vw",
-);
+const stickerImage = getResponsiveImageUrls({
+  publicId: "Card_adesivo_uqegwn.png",
+  fallbackWidth: 640,
+  sizes: "(width < 48rem) 90vw, min(32vw, 40rem)",
+});
 
 export default function About() {
   return (
@@ -57,7 +45,7 @@ export default function About() {
           </p>
         </div>
         <figure className="portfolio-about__image portfolio-about__portrait">
-          <CachedImage
+          <ResponsiveImage
             {...profileImage}
             alt="Retrato de Procópio"
             containerClassName="w-full h-full"
@@ -68,7 +56,7 @@ export default function About() {
 
       <div className="portfolio-about__row portfolio-about__row--services">
         <figure className="portfolio-about__image">
-          <CachedImage
+          <ResponsiveImage
             {...notebookImage}
             alt="Exemplo de projeto do portfólio"
             containerClassName="w-full h-full"
@@ -129,7 +117,7 @@ export default function About() {
         </div>
 
         <figure className="portfolio-about__image bg-foreground">
-          <CachedImage
+          <ResponsiveImage
             {...stickerImage}
             alt="Amostra de adesivos e artes"
             containerClassName="w-full h-full"

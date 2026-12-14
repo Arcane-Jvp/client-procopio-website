@@ -38,3 +38,18 @@ Repetir desktop/notebook/tablet, telefone estreito, foco, teclado, movimento red
 - Links e controles sobre vermelho usam primeiro plano branco. Menu móvel, atalhos de case e controle da faixa preservam alvos de pelo menos 44 CSS px.
 - Processo fica recolhido após os mockups, sem remoção da galeria existente. Os espaços provisórios dos mockups aceitam proporções individuais e, com imagem, mostram o enquadramento inteiro.
 - A abertura e os intervalos móveis foram ajustados com a imagem autorizada para prévia. O recorte, a fotografia secundária, as artes tipográficas e demais imagens definitivas ainda precisam de aprovação editorial.
+
+## Passada de desempenho sem redesenho
+
+Comparação entre o build anterior (`b6101b4`) e o build otimizado, servidos localmente por Vite Preview no mesmo Black Water. Chromium com cache do navegador desativado, DPR 1, temas claro e escuro e mídia real via proxy. Os valores abaixo são a média dos dois temas e contam apenas os recursos de imagem vindos de `/media/`; kB decimais.
+
+| Página | Largura CSS | Antes | Depois | Diferença |
+| --- | ---: | ---: | ---: | ---: |
+| Home | 390 px | 1.283 kB | 366 kB | −71,5% |
+| Home | 1440 px | 1.391 kB | 423 kB | −69,6% |
+| Baby Driver | 390 px | 372 kB | 198 kB | −46,9% |
+| Baby Driver | 1440 px | 372 kB | 368 kB | −1,0% |
+
+Nos dois tamanhos, Baby Driver passou de cinco para duas requisições de imagem com Processo fechado. A home manteve 14 requisições; o ganho ali veio de servir larguras adequadas em vez de arquivos grandes reduzidos pelo navegador. Cada capa crítica recebe preload responsivo no HTML estático, sem segunda requisição da mesma imagem na medição. O JS minificado caiu de 298,30 para 295,88 kB. Não extrapolar esses números para LCP em produção, outras densidades ou rede móvel real.
+
+Repetir com `npm run build` e `npm run preview`, usando novas abas isoladas, mesmas dimensões e cache desativado, e comparando os bytes transferidos pelo painel Network. Na comparação de 12 capturas (home, Baby Driver e ML; 390/1440 px; claro/escuro), os elementos medidos variaram no máximo 0,4 CSS px, por arredondamento das imagens responsivas. A ordem, o conteúdo e as dimensões dos controles foram preservados.

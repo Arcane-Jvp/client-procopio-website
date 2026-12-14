@@ -8,6 +8,7 @@ import {
   hazardPosterImage,
   porschePosterImage,
   projectsGallery,
+  type GalleryItem,
 } from "./projectsData";
 
 export interface ProjectItem {
@@ -22,7 +23,7 @@ export interface ProjectItem {
     typography?: string[];
     typographyColors?: string[];
     mockups?: { title: string; image?: ResponsiveImageUrls; aspectRatio?: string }[];
-    galleryImages?: { title: string; image: ResponsiveImageUrls; layout?: { height?: 'full' | 'half'; splitWithNext?: boolean; padding?: string } }[];
+    galleryImages?: GalleryItem[];
     comments?: { name: string; date: string; comment: string; photo: ResponsiveImageUrls }[];
   };
   srcSet?: string;

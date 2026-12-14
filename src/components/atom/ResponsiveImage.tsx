@@ -1,7 +1,7 @@
 import type { ImgHTMLAttributes, CSSProperties } from "react";
 import { useState } from "react";
 
-interface OtimizedImageProps extends Omit<ImgHTMLAttributes<HTMLImageElement>, 'style'> {
+interface ResponsiveImageProps extends Omit<ImgHTMLAttributes<HTMLImageElement>, 'style'> {
   src: string;
   alt: string;
   placeholderSrc?: string;
@@ -13,7 +13,7 @@ interface OtimizedImageProps extends Omit<ImgHTMLAttributes<HTMLImageElement>, '
   containerStyle?: CSSProperties;
 }
 
-export default function OtimizedImage(props: OtimizedImageProps) {
+export default function ResponsiveImage(props: ResponsiveImageProps) {
   return <ImageSlot key={JSON.stringify([props.src, props.srcSet, props.sizes, props.placeholderSrc])} {...props} />;
 }
 
@@ -33,7 +33,7 @@ function ImageSlot({
   onLoad,
   onError,
   ...props
-}: OtimizedImageProps) {
+}: ResponsiveImageProps) {
   const [state, setState] = useState<"pending" | "loaded" | "failed">("pending");
   const [placeholderFailed, setPlaceholderFailed] = useState(false);
   const imageLoaded = state === "loaded";
@@ -55,10 +55,7 @@ function ImageSlot({
     objectFit: "cover",
     filter: "blur(20px)",
     transform: "scale(1.1)",
-    transition: "opacity 0.4s ease-out",
-    opacity: imageLoaded ? 0 : 1,
     pointerEvents: "none",
-    visibility: imageLoaded ? "hidden" : "visible",
   };
 
   const imageStyle: CSSProperties = {
@@ -71,10 +68,13 @@ function ImageSlot({
 
   return (
     <div className={containerClassName} style={baseContainerStyle}>
-      {placeholderSrc && !placeholderFailed && (
+      {placeholderSrc && !placeholderFailed && !imageLoaded && (
         <img
           src={placeholderSrc}
           alt=""
+          loading={loading}
+          decoding="async"
+          fetchPriority="low"
           aria-hidden="true"
           style={placeholderStyle}
           onError={() => setPlaceholderFailed(true)}

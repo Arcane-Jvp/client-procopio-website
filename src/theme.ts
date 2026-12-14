@@ -1,110 +1,64 @@
-type Theme = "light" | "dark" | "system";
-type ThemeChangeListener = (effective: "light" | "dark") => void;
+import type { EffectiveTheme, Theme } from "./contexts/theme-core";
 
 const STORAGE_KEY = "theme";
-const listeners = new Set<ThemeChangeListener>();
+const preference = typeof window === "undefined" ? null : window.matchMedia("(prefers-color-scheme: dark)");
+type ThemeSnapshot = { stored: Theme | null; effective: EffectiveTheme };
+const listeners = new Set<(snapshot: ThemeSnapshot) => void>();
 
-function detectSystem(): "light" | "dark" {
-  if (typeof window === "undefined" || !window.matchMedia) return "light";
-  return window.matchMedia("(prefers-color-scheme: dark)").matches
-    ? "dark"
-    : "light";
-}
-
-function getStored(): Theme | null {
+function readStoredTheme(): Theme | null {
   try {
-    const v = localStorage.getItem(STORAGE_KEY);
-    if (v === "light" || v === "dark" || v === "system") return v as Theme;
-  } catch (_) {
-    void _;
+    const value = localStorage.getItem(STORAGE_KEY);
+    if (value === "light" || value === "dark" || value === "system") return value;
+  } catch {
+    // Storage can be unavailable in restricted browsers.
   }
   return null;
 }
 
-function applyTheme(theme: "light" | "dark") {
-  document.documentElement.setAttribute("data-theme", theme);
+function resolveTheme(stored: Theme | null): ThemeSnapshot {
+  return { stored, effective: stored === "light" || stored === "dark"
+    ? stored : preference?.matches ? "dark" : "light" };
 }
 
-function applyEffectiveTheme() {
-  const stored = getStored();
-  const effective =
-    stored === "light" || stored === "dark" ? stored : detectSystem();
-  applyTheme(effective);
-  notifyListeners(effective);
-}
+let snapshot = resolveTheme(readStoredTheme());
 
-function notifyListeners(effective: "light" | "dark") {
-  listeners.forEach((listener) => listener(effective));
+function applyTheme(stored: Theme | null) {
+  snapshot = resolveTheme(stored);
+  if (typeof document !== "undefined") document.documentElement.dataset.theme = snapshot.effective;
+  listeners.forEach((listener) => listener(snapshot));
 }
 
 export function setTheme(theme: Theme) {
+  const stored = theme === "system" ? null : theme;
   try {
-    if (theme === "system") {
-      localStorage.removeItem(STORAGE_KEY);
-    } else {
-      localStorage.setItem(STORAGE_KEY, theme);
-    }
-  } catch (_) {
-    void _;
+    if (stored === null) localStorage.removeItem(STORAGE_KEY);
+    else localStorage.setItem(STORAGE_KEY, stored);
+  } catch {
+    // Still apply the choice for this session.
   }
-  applyEffectiveTheme();
+  applyTheme(stored);
 }
 
-export function subscribe(listener: ThemeChangeListener) {
+export function subscribe(listener: (snapshot: ThemeSnapshot) => void) {
   listeners.add(listener);
-  return () => listeners.delete(listener);
+  return () => { listeners.delete(listener); };
 }
 
 export function getTheme() {
-  const stored = getStored();
-  const effective =
-    stored === "light" || stored === "dark" ? stored : detectSystem();
-  return { stored, effective };
+  return snapshot;
 }
 
-// Listen to system changes only when there's no explicit override
-const mq =
-  typeof window !== "undefined" && window.matchMedia
-    ? window.matchMedia("(prefers-color-scheme: dark)")
-    : null;
+preference?.addEventListener("change", () => {
+  if (snapshot.stored === null || snapshot.stored === "system") applyTheme(snapshot.stored);
+});
+applyTheme(snapshot.stored);
 
-function handleSystemChange() {
-  if (getStored() == null) applyEffectiveTheme();
-}
-
-if (mq) {
-  // modern
-  if (typeof mq.addEventListener === "function") {
-    mq.addEventListener("change", handleSystemChange);
-  } else {
-    // legacy typing fallback
-    type LegacyMQ = { addListener?: (listener: (e: unknown) => void) => void };
-    const legacy = mq as LegacyMQ;
-    if (typeof legacy.addListener === "function")
-      legacy.addListener(handleSystemChange);
-  }
-}
-
-// Apply on load
-if (typeof document !== "undefined") applyEffectiveTheme();
-
-// Minimal global API for debugging / programmatic control
 declare global {
   interface Window {
-    __theme?: {
-      set: (theme: Theme) => void;
-      get: () => ReturnType<typeof getTheme>;
-    };
+    __theme?: { set: typeof setTheme; get: typeof getTheme };
   }
 }
 
-window.__theme = {
-  set: setTheme,
-  get: getTheme,
-};
+if (typeof window !== "undefined") window.__theme = { set: setTheme, get: getTheme };
 
-export default {
-  setTheme,
-  getTheme,
-  subscribe,
-};
+export default { setTheme, getTheme, subscribe };

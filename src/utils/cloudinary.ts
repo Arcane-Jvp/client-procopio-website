@@ -1,23 +1,15 @@
-const CLOUDINARY_CONFIG = {
-  cloud_name: "dfuzu0ds1",
-  // Served via /media/* rewrite to keep URLs on our domain.
-  base_url: "/media/dfuzu0ds1/image/upload",
-  default_transformations: {
-    q: "auto:best",
-    f: "auto",
-    dpr: "auto",
-    c: "limit",
-    fl: "progressive",
-  },
-} as const;
+const MEDIA_BASE = "/media/dfuzu0ds1/image/upload";
+const RESPONSIVE_WIDTHS = [320, 480, 640, 800, 1024, 1280, 1600, 1920, 2560] as const;
+const AVATAR_WIDTHS = [48, 96, 144] as const;
 
-export type ImageSize = "thumbnail" | "small" | "medium" | "large" | "full";
-export type CloudinaryTransformations = Record<string, string | number>;
+type Transformations = Record<string, string | number>;
 
 interface ImageConfig {
   publicId: string;
-  transformations?: CloudinaryTransformations;
-  size?: ImageSize;
+  sizes: string;
+  fallbackWidth: number;
+  crop?: Transformations;
+  kind?: "avatar";
 }
 
 export interface ResponsiveImageUrls {
@@ -27,101 +19,29 @@ export interface ResponsiveImageUrls {
   sizes: string;
 }
 
-const SIZE_PRESETS: Record<ImageSize, CloudinaryTransformations> = {
-  thumbnail: { w: 300, q: "auto:low" },
-  small: { w: 640, q: "auto:best" },
-  medium: { w: 1024, q: "auto:best" },
-  large: { w: 1920, q: "auto:best" },
-  full: { w: 2560, q: "auto:best" },
-};
-
-const DEFAULT_SIZES = "(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw";
-
-function buildTransformationString(
-  transformations: CloudinaryTransformations,
-): string {
-  return Object.entries(transformations)
-    .map(([key, value]) => `${key}_${value}`)
-    .join(",");
+function serialize(transformations: Transformations) {
+  return Object.entries(transformations).map(([key, value]) => `${key}_${value}`).join(",");
 }
 
-export function buildCloudinaryUrl(
-  publicId: string,
-  transformations: CloudinaryTransformations = {},
-): string {
-  const allTransformations = {
-    ...CLOUDINARY_CONFIG.default_transformations,
-    ...transformations,
-  };
-
-  const transformationString = buildTransformationString(allTransformations);
-  return `${CLOUDINARY_CONFIG.base_url}/${transformationString}/${publicId}`;
-}
-
-function buildSingleSizeUrl(
-  publicId: string,
-  size: ImageSize,
-  customTransformations?: CloudinaryTransformations,
-): string {
-  const sizeTransformations = SIZE_PRESETS[size];
-  return buildCloudinaryUrl(publicId, {
-    ...sizeTransformations,
-    ...customTransformations,
-  });
-}
-
-function buildPlaceholderUrl(
-  publicId: string,
-  customTransformations?: CloudinaryTransformations,
-): string {
-  const { c, x, y, g, ar } = customTransformations || {};
-  const cropTransforms = { c, x, y, g, ar };
-  const validCropTransforms = Object.fromEntries(
-    Object.entries(cropTransforms).filter(([, v]) => v !== undefined),
-  );
-
-  return buildCloudinaryUrl(publicId, {
-    w: 40,
-    q: "auto:good",
-    e: "blur:500",
-    ...validCropTransforms,
-  });
-}
-
-function buildSrcSet(
-  publicId: string,
-  customTransformations?: CloudinaryTransformations,
-): string {
-  const sizes: ImageSize[] = ["small", "medium", "large", "full"];
-  const widths = [640, 1024, 1920, 2560];
-
-  return sizes
-    .map((size, index) => {
-      const url = buildSingleSizeUrl(publicId, size, customTransformations);
-      return `${url} ${widths[index]}w`;
-    })
-    .join(", ");
-}
-
-export function getResponsiveImageUrls(
-  config: ImageConfig,
-  customSizes?: string,
-): ResponsiveImageUrls {
-  const { publicId, transformations, size = "medium" } = config;
+export function getResponsiveImageUrls({
+  publicId,
+  sizes,
+  fallbackWidth,
+  crop,
+  kind,
+}: ImageConfig): ResponsiveImageUrls {
+  const widths = kind === "avatar" ? AVATAR_WIDTHS : RESPONSIVE_WIDTHS;
+  const prefix = crop ? `${MEDIA_BASE}/${serialize({ c: "crop", ...crop })}` : MEDIA_BASE;
+  // Crop coordinates belong to the source. Resize the result in a second step;
+  // otherwise a fixed crop width overwrites every width in the srcset.
+  const url = (transformations: Transformations) => `${prefix}/${serialize({
+    q: "auto:best", f: "auto", c: "limit", fl: "progressive", ...transformations,
+  })}/${publicId}`;
 
   return {
-    src: buildSingleSizeUrl(publicId, size, transformations),
-    srcSet: buildSrcSet(publicId, transformations),
-    placeholderSrc: buildPlaceholderUrl(publicId, transformations),
-    sizes: customSizes || DEFAULT_SIZES,
+    src: url({ w: fallbackWidth }),
+    srcSet: widths.map((width) => `${url({ w: width })} ${width}w`).join(", "),
+    placeholderSrc: url({ w: 40, q: "auto:good", e: "blur:500" }),
+    sizes,
   };
 }
-
-export function buildSimpleImageUrl(
-  publicId: string,
-  size: ImageSize = "medium",
-): string {
-  return buildSingleSizeUrl(publicId, size);
-}
-
-export default CLOUDINARY_CONFIG;

@@ -9,7 +9,7 @@ test("a lazy image with a known ratio occupies its slot before it loads", async 
     server: { middlewareMode: true, ws: false, watch: null },
   });
   try {
-    const { default: ImageSlot } = await vite.ssrLoadModule("/src/components/atom/OtimizedImage.tsx");
+    const { default: ImageSlot } = await vite.ssrLoadModule("/src/components/atom/ResponsiveImage.tsx");
     const html = renderToStaticMarkup(createElement(ImageSlot, {
       src: "/poster.webp",
       srcSet: "/poster-sm.webp 320w, /poster.webp 640w",
@@ -20,7 +20,7 @@ test("a lazy image with a known ratio occupies its slot before it loads", async 
     }));
     assert.match(html, /width:100%;height:auto;aspect-ratio:1 \/ 1\.4142/u);
     assert.match(html, /alt="Cartaz" loading="lazy"/u);
-    assert.match(html, /aria-hidden="true"/u);
+    assert.match(html, /src="\/poster-preview\.webp" alt="" loading="lazy"[^>]+aria-hidden="true"/u);
     assert.match(html, /opacity:0;position:absolute;inset:0/u);
 
     const noRatio = renderToStaticMarkup(createElement(ImageSlot, { src: "/portrait.webp", alt: "Retrato" }));

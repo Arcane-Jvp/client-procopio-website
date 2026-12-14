@@ -1,18 +1,11 @@
-import type { ReactNode } from "react";
 import { generatePath, Link } from "react-router-dom";
-import CachedImage from "@/components/atom/OtimizedImage";
+import ResponsiveImage from "@/components/atom/ResponsiveImage";
 import { PROJECT_ROUTE } from "@/routes";
 
-interface MasonryImage {
-  id: string;
-  src: string | ReactNode;
-  alt?: string;
-  title?: string;
-  draft?: boolean;
-  srcSet?: string;
-  placeholderSrc?: string;
-  sizes?: string;
-}
+import type { ProjectItem } from "@/data/projects";
+import { CATALOG_SIZES } from "@/utils/portfolioImageSizes";
+
+type MasonryImage = Pick<ProjectItem, "id" | "src" | "alt" | "title" | "draft" | "srcSet" | "placeholderSrc">;
 
 const templates: Record<number, string[][]> = {
   2: [["1", "3", "6"], ["2", "4", "5", "7"]],
@@ -30,11 +23,15 @@ export default function MasonryGallery({
   useEditorialOrder: boolean;
 }) {
   const byId = new Map(images.map((image) => [image.id, image]));
-  const placement = templates[columns].map((ids) => useEditorialOrder
-    ? ids.flatMap((id) => byId.get(id) ?? [])
-    : [] as MasonryImage[]);
-  const used = new Set(placement.flat().map((image) => image.id));
-  images.filter((image) => !used.has(image.id)).forEach((image, index) => placement[index % columns].push(image));
+  const placement = templates[columns].map((ids): MasonryImage[] => {
+    if (!useEditorialOrder) return [];
+    return ids.flatMap((id) => {
+      const image = byId.get(id);
+      byId.delete(id);
+      return image ? [image] : [];
+    });
+  });
+  [...byId.values()].forEach((image, index) => placement[index % columns].push(image));
 
   return (
     <div id="grade-projetos" className="grid items-start gap-2 sm:gap-3" style={{ gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))` }}>
@@ -48,10 +45,10 @@ export default function MasonryGallery({
               aria-label={`Abrir projeto: ${image.title ?? image.alt ?? image.id}${image.draft ? " (prévia)" : ""}`}
             >
               {typeof image.src === "string" ? (
-                <CachedImage
+                <ResponsiveImage
                   src={image.src}
                   srcSet={image.srcSet}
-                  sizes={image.sizes}
+                  sizes={CATALOG_SIZES}
                   placeholderSrc={image.placeholderSrc}
                   alt={image.alt ?? ""}
                   aspectRatio="1 / 1.4142"
