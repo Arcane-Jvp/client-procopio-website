@@ -140,3 +140,78 @@ test("newly released cases serve their real artwork and approved mockups", async
     await expect(page.locator('meta[name="robots"][content*="noindex"]')).toHaveCount(0);
   }
 });
+
+test("cover copy is visible HTML and only the matching artwork is downloaded", async ({ browser }) => {
+  for (const width of [320, 767, 768, 1920]) {
+    for (const javaScriptEnabled of [true, false]) {
+      const ctx = await browser.newContext({ viewport: { width, height: 900 }, javaScriptEnabled });
+      try {
+        const page = await ctx.newPage();
+        const covers: string[] = [];
+        page.on("request", (req) => {
+          const path = new URL(req.url()).pathname;
+          if (/\/portfolio-art\/cover-(desktop|mobile)\./u.test(path)) covers.push(path);
+        });
+        await page.goto(origin);
+        const cover = page.getByRole("region", { name: "Portfólio 2026" });
+        await expect(cover.getByRole("heading", { name: "Portfólio 2026" })).toHaveCount(1);
+        await expect(cover.getByRole("heading", { name: "Portfólio 2026" })).toBeInViewport();
+        const roles = cover.getByRole("list", { name: "Especialidades" });
+        await expect(roles.getByRole("listitem")).toHaveText(["Designer gráfico", "Web designer", "UX designer"]);
+        await expect(roles).toBeInViewport();
+        await expect(cover.getByText("Um pequeno passo para um futuro mais criativo")).toBeInViewport();
+        await expect.poll(() => covers.length).toBe(1);
+        expect(covers[0]).toMatch(width < 768 ? /cover-mobile\./u : /cover-desktop\./u);
+        const left = await roles.boundingBox();
+        const right = await cover.locator(".portfolio-cover__tagline").boundingBox();
+        expect(left && right && left.x + left.width).toBeLessThan(right!.x);
+      } finally {
+        await ctx.close();
+      }
+    }
+  }
+});
+
+test("none of the seven published cases displays an editorial preview banner", async ({ page }) => {
+  for (const id of [1, 2, 3, 4, 5, 6, 7]) {
+    await page.goto(`/projetos/${id}`);
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+    await expect(page.getByText(/Prévia editorial|Materiais provisórios, não publicados/iu)).toHaveCount(0);
+  }
+});
+
+test("touch navigation and a cold catalog image failure keep the layout usable", async ({ browser }) => {
+  for (const width of [320, 390, 430]) {
+    const ctx = await browser.newContext({
+      viewport: { width, height: 650 },
+      hasTouch: true,
+      isMobile: true,
+      reducedMotion: "reduce",
+    });
+    try {
+      const page = await ctx.newPage();
+      let failImage!: () => void;
+      const pending = new Promise<void>((resolve) => { failImage = resolve; });
+      await page.route("**/portfolio-art/baby-poster.*.webp", async (route) => {
+        await pending;
+        await route.abort();
+      });
+      await page.goto(origin, { waitUntil: "domcontentloaded" });
+      const toggler = page.getByRole("button", { name: "Abrir menu" });
+      await toggler.tap();
+      await page.getByRole("dialog", { name: "Menu móvel" }).getByRole("link", { name: /Projetos/u }).tap();
+      await expect(page).toHaveURL(/\/#projetos$/u);
+      const card = page.getByRole("link", { name: "Abrir projeto: Pôster Em Ritmo de Fuga" });
+      await card.scrollIntoViewIfNeeded();
+      const before = (await card.boundingBox())?.height ?? 0;
+      expect(before).toBeGreaterThan(100);
+      failImage();
+      await expect(card.getByText("Imagem indisponível")).toBeVisible();
+      const after = (await card.boundingBox())?.height ?? 0;
+      expect(after).toBeCloseTo(before, 1);
+      await expectNoHorizontalOverflow(page);
+    } finally {
+      await ctx.close();
+    }
+  }
+});

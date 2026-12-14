@@ -12,3 +12,7 @@ capturas de tela.
 **Substituição obrigatória:** quando disponíveis, ligar cada slot à URL
 definitiva do Cloudinary, atualizar os preloads e o inventário de publicação,
 verificar os dois temas e remover os WebP temporários após a migração.
+
+As duas artes de capa preservam retrato, textura e marca; o ano, as
+especialidades e a frase ficam no HTML. A futura mídia do Cloudinary para a
+capa não deve gravar esses textos novamente na imagem.
