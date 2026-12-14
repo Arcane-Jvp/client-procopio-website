@@ -121,3 +121,26 @@ npm run test:browser
 Para tornar o resultado um requisito de mesclagem, selecione
 `Qualidade do portfólio` na proteção da branch `main` após a primeira
 execução no GitHub. O workflow não altera a proteção da branch por conta própria.
+
+## Aceite final: capa e navegação
+
+A capa mantém o retrato, a textura, o monograma e o lettering como arte
+decorativa. O ano, as especialidades e a frase passaram a ser texto HTML
+visível e selecionável; o título acessível é único. A home inclui a mesma
+capa com JavaScript desligado. As duas artes provisórias foram retocadas para
+remover a cópia gravada, sem adicionar fontes, dependências ou requisições:
+só a variante do breakpoint atual é baixada.
+
+Matriz visual em Chromium no macOS: capa conferida a 320, 390, 430, 768
+(checagem de tablet), 900, 1440 e 1920 CSS px. O teste automatizado cobre
+os dois temas em 320/390/768, o breakpoint 767/768 com e sem JavaScript,
+carregamento frio com falha forçada, menu por teclado e toque, foco e retorno
+dos cases, estado vazio e 404, e a ausência do aviso editorial nos sete
+cases. A auditoria do build valida também os metadados, sitemap e preloads.
+
+Reproduzir em Chromium com `npm run test:browser`; para cobertura adicional,
+`npm exec -- playwright install webkit` e
+`npm run test:browser -- --browser=webkit`. O Safari instalado não estava
+com automação remota habilitada e não houve iPhone físico disponível para
+teste: WebKit do Playwright é cobertura complementar, não certificação do
+Safari/iOS. A migração das imagens para o Cloudinary continua separada.

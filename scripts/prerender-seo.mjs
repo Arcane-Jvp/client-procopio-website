@@ -17,10 +17,10 @@ const vite = await createServer({
   server: { middlewareMode: true, ws: false, watch: null },
 });
 try {
-  const [{ default: App }, { projects }, { coverPortrait }, { figmaProjectPreview, publicPortfolioArt }] = await Promise.all([
+  const [{ default: App }, { projects }, { default: Hero }, { figmaProjectPreview, publicPortfolioArt }] = await Promise.all([
     vite.ssrLoadModule("/src/App.tsx"),
     vite.ssrLoadModule("/src/data/projects/index.ts"),
-    vite.ssrLoadModule("/src/data/coverPortrait.ts"),
+    vite.ssrLoadModule("/src/components/organism/Hero.tsx"),
     vite.ssrLoadModule("/src/data/figmaPreview.ts"),
   ]);
   await emitPublicPortfolioArt(dist);
@@ -54,11 +54,15 @@ try {
   }
   const mobile = publicPortfolioArt("cover-mobile");
   const desktop = publicPortfolioArt("cover-desktop");
-  const homeImages = mobile && desktop ? [
+  if (!mobile || !desktop) throw new Error("Missing responsive cover backgrounds");
+  const homeImages = [
     { href: mobile, media: "(width < 48rem)" },
     { href: desktop, media: "(width >= 48rem)" },
-  ] : [coverPortrait];
-  await writeFile(new URL("index.html", dist), template.replace(marker, () => renderHead("/", homeImages)));
+  ];
+  await writeFile(new URL("index.html", dist), template.replace(marker, () => renderHead("/", homeImages)).replace(
+    '<div id="root"></div>',
+    () => `<div id="root"></div><noscript><main>${renderToStaticMarkup(createElement(Hero))}</main></noscript>`,
+  ));
   await writeFile(new URL("404.html", dist), template.replace(marker, '<title data-static-seo>Página não encontrada | Procópio</title>\n    <meta data-static-seo name="robots" content="noindex, nofollow" />').replace(
     '<div id="root"></div>',
     '<div id="root"></div><noscript><main><h1>Página não encontrada</h1><a href="/#projetos">Voltar para projetos</a></main></noscript>',
