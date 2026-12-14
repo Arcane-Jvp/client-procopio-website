@@ -2,6 +2,7 @@ import "@/App.css";
 import { Routes, Route } from "react-router-dom";
 import Home from "@/pages/Home";
 import ProjectPage from "@/pages/ProjectPage";
+import { PROJECT_ROUTE } from "@/routes";
 import HashNavigator from "@/components/HashNavigator";
 
 function App() {
@@ -11,7 +12,7 @@ function App() {
       <main>
         <Routes>
           <Route path="/" element={<Home />} />
-          <Route path="/projetos/:id" element={<ProjectPage />} />
+          <Route path={PROJECT_ROUTE} element={<ProjectPage />} />
           <Route path="*" element={<Home />} />
         </Routes>
       </main>

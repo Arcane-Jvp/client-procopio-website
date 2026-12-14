@@ -1,8 +1,10 @@
 import { useMemo, useEffect } from "react";
-import { useParams, Link } from "react-router-dom";
+import { generatePath, useParams, Link } from "react-router-dom";
 
 import {projects} from "@/data/projects";
 import type { ProjectItem } from "@/data/projects";
+import { SITE } from "@/data/site";
+import { PROJECT_ROUTE } from "@/routes";
 
 import ProjectDescription from "@/components/molecule/ProjectDescription";
 import ColorPalette from "@/components/molecule/ColorPalette";
@@ -74,7 +76,7 @@ export default function ProjectPage() {
           `Projeto ${project.title} desenvolvido por Procópio.`
         }
         image={typeof project.src === "string" ? project.src : undefined}
-        url={`https://procoopio.com.br/projeto/${project.id}`}
+        url={new URL(generatePath(PROJECT_ROUTE, { id: project.id }), SITE.url).href}
         type="article"
         schema={projectSchema}
       />
