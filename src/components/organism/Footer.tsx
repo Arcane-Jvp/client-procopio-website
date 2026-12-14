@@ -1,6 +1,7 @@
 ﻿import Logo from "@/components/atom/Logo";
 import SocialLinks from "@/components/molecule/SocialLinks";
 import { SITE } from "@/data/site";
+import "./Footer.css";
 
 function FooterBackgroundLogo() {
   return (
@@ -28,7 +29,11 @@ function FooterIntro() {
       <p className="font-title text-lg md:hidden">Entre em contato</p>
 
       <nav aria-label="Redes sociais" className="max-md:-mt-1 md:pt-2">
-        <SocialLinks listClassName="flex items-center justify-center gap-2 md:gap-2 md:justify-start" linkClassName="min-h-11 min-w-11" />
+        <SocialLinks
+          listClassName="flex items-center justify-center gap-2 md:gap-2 md:justify-start"
+          linkClassName="min-h-11 min-w-11"
+          iconClassName="portfolio-footer-social-icon"
+        />
       </nav>
     </div>
   );
