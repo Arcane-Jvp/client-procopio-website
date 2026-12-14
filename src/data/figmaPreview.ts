@@ -1,10 +1,19 @@
-// Vite serves these files directly only in development. No local paths are
-// resolved during SSR or the production build, even when exports exist.
+import publicArt from "./publicPortfolioArt.json";
+
+export function publicPortfolioArt(name: string): string | undefined {
+  if (!Object.hasOwn(publicArt, name)) return undefined;
+  const digest = publicArt[name as keyof typeof publicArt];
+  return `/portfolio-art/${name}.${digest.slice(0, 12)}.webp`;
+}
+
+// Exports for unpublished cases stay in the dev preview; only entries in the
+// explicit public art inventory are available in the production application.
 const assets = import.meta.env.DEV && !import.meta.env.SSR
   ? import.meta.glob("/src/assets/figma-preview/*.webp")
   : {};
 
 export function figmaPreview(name: string): string | undefined {
+  if (import.meta.env.MODE === "production" || import.meta.env.PROD) return publicPortfolioArt(name);
   if (!import.meta.env.DEV || import.meta.env.SSR) return undefined;
   const path = `/src/assets/figma-preview/${name}.webp`;
   return Object.hasOwn(assets, path) ? path : undefined;
@@ -20,7 +29,8 @@ const projects: Record<string, { prefix: string; fonts?: string[]; specimenHeigh
 };
 
 export function figmaProjectPreview(id: string) {
-  if (!import.meta.env.DEV || import.meta.env.SSR) return undefined;
+  if ((id === "5" || id === "6" || id === "7") &&
+    (import.meta.env.MODE === "production" || import.meta.env.PROD || import.meta.env.SSR)) return undefined;
   const project = projects[id];
   if (!project) return undefined;
 

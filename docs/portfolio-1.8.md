@@ -15,7 +15,7 @@ Rastreio: issues #5 a #17 do repositório. Referência de trabalho: a auditoria 
 - Instalação: `npm ci`. Desenvolvimento: `npm run dev`. Validação: `npm run lint`, `npm test` e `npm run build`.
 - A aba de desenvolvimento mostra sete projetos: quatro existentes e três rascunhos marcados. Os rascunhos têm rotas para revisão, mensagem editorial e `noindex`. **O build público padrão contém apenas os quatro cases existentes.** Não usar `VITE_SHOW_PORTFOLIO_DRAFTS=true` em produção.
 - Os arquivos 1–4 e a home têm título, canonical, Open Graph e Twitter no HTML inicial. Elementos auxiliares do site, como filtros e tema, precisam de JavaScript. A configuração de hosting ainda deve ser verificada no ambiente de preview antes da publicação.
-- Nenhuma exportação privada do Figma é versionada. Não usar o Markdown privado de auditoria ou suas capturas como ativos do site.
+- As exportações provisórias aprovadas para este PR são versionadas (ver seção abaixo). Não usar o Markdown privado de auditoria ou suas capturas como ativos do site.
 
 ## Última revisão editorial
 
@@ -63,20 +63,23 @@ a arte (sem o cabeçalho) do quadro móvel exportado em PNG. Foram preparados
 33 arquivos para capas, Sobre, pôsteres, espécimes e aplicações dos cases.
 Eles não são capturas do navegador nem dependem de URLs temporárias do Figma.
 
-- **Dev local apenas:** os binários estão ignorados pelo Git e não são copiados
-  para `dist`. O build padrão continua com quatro cases, URLs Cloudinary
-  existentes e só os placeholders públicos anteriores nas seções sem mídia final.
-  Material pessoal e os convites não devem ser incluídos no build público sem
-  aprovação editorial. Não ligar `VITE_SHOW_PORTFOLIO_DRAFTS` em produção.
-- **Fallback:** sem os arquivos locais, o dev continua usando os pôsteres do
-  Cloudinary e os placeholders que já existiam. As paletas 5–7 disponíveis
+- **Publicação temporária:** as 33 exportações estão no Git, mas o build copia
+  apenas as 20 entradas aprovadas em `src/data/publicPortfolioArt.json`, com
+  nomes versionados por hash. São as capas, as imagens de Sobre e a arte dos
+  cases já publicados. O build padrão ainda tem quatro cases: as 13 artes de
+  TFI, Duda e Time Move Slow continuam sem rota e fora de `dist`.
+  Não ligar `VITE_SHOW_PORTFOLIO_DRAFTS` em produção.
+- **Fallback:** onde não há uma exportação aprovada, o site usa a mídia
+  existente do Cloudinary ou o placeholder. Se um arquivo aprovado sumir
+  ou seu hash mudar, o build falha em vez de publicar mídia inesperada. As paletas 5–7 disponíveis
   na prévia são amostras digitais dos quadros, não valores de impressão.
 - **Substituição obrigatória:** aprovar e subir cada imagem ao Cloudinary. Usar os
   links versionados ou public IDs correspondentes e `getResponsiveImageUrls`;
   manter as variantes desktop/mobile da capa, o enquadramento de Sobre e a
   correspondência de espécimes/mockups por case. Substituir o seletor
-  `src/data/figmaPreview.ts` pelas referências aprovadas ligadas aos dados
-  editoriais; remover os WebP temporários da pasta após validar essa troca.
+  `src/data/figmaPreview.ts` pelas referências do Cloudinary ligadas aos dados
+  editoriais; atualizar os preloads e o inventário de CI. Remover os WebP
+  temporários da pasta após validar essa troca.
 - **Gate de publicação:** confirmar que `dist` não tem exportações privadas
   nem rotas dos rascunhos e rever Safari/iOS, foco, contraste e cortes com as
   artes finais. Publicar cada rascunho ainda depende de aceite separado.
@@ -97,9 +100,9 @@ nos testes de navegador, o CDN é substituído por uma imagem de teste local.
 `npm run test:dist` valida as rotas aprovadas (quatro cases e a home), canonical,
 Open Graph, sitemap, robots e preloads, exige `noindex` no 404 e bloqueia
 arte extra no pacote mesmo em checkout sem provisórios: somente o inventário
-público é permitido, e os arquivos estáticos e fontes aprovados têm hashes em
-`scripts/public-asset-manifest.json`, inclusive contra substituições com o
-mesmo nome. Atualize o inventário e os hashes somente ao aprovar novos ativos.
+público é permitido, e os arquivos estáticos, artes escolhidas e fontes têm
+hashes em `scripts/public-asset-manifest.json` e
+`src/data/publicPortfolioArt.json`, inclusive contra substituições com o mesmo nome. Atualize o inventário e os hashes somente ao aprovar novos ativos.
 O teste do Chromium confirma 200 nas URLs públicas limpas e 404 nas demais,
 sem fallback global de SPA na prévia de produção. Limites comprimidos atuais: 112 KiB de JS e 12 KiB de CSS. Atualize os limites
 ou a lista de rotas só com justificativa explícita na revisão.

@@ -52,9 +52,10 @@ export default function ProjectPage() {
       ? projects[currentIndex + 1]
       : projects[0];
 
-  const shareImage = typeof project.src === "string"
-    ? new URL(project.src, SITE.url).href
-    : undefined;
+  const shareSource = preview?.poster?.startsWith("/portfolio-art/")
+    ? preview.poster
+    : typeof project.src === "string" ? project.src : undefined;
+  const shareImage = shareSource ? new URL(shareSource, SITE.url).href : undefined;
 
   const projectSchema = {
     "@context": "https://schema.org",

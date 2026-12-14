@@ -28,7 +28,7 @@ test("public route contract, catalog filters, and anchored case return", async (
     expect((await request.get(path)).status()).toBe(200);
   }
   for (const path of ["/projetos/5", "/projetos/6", "/projetos/7", "/projetos/999",
-    "/src/assets/figma-preview/duda-poster.webp"]) {
+    "/src/assets/figma-preview/duda-poster.webp", "/portfolio-art/duda-poster.webp"]) {
     expect((await request.get(path)).status(), path).toBe(404);
   }
 
@@ -46,6 +46,9 @@ test("public route contract, catalog filters, and anchored case return", async (
 
   await page.getByRole("link", { name: "Abrir projeto: Pôster Em Ritmo de Fuga" }).click();
   await expect(page).toHaveURL(/\/projetos\/1$/u);
+  const poster = page.getByRole("img", { name: "Pôster do filme Baby Driver" });
+  await expect(poster).toHaveAttribute("src", /^\/portfolio-art\/baby-poster\.[0-9a-f]{12}\.webp$/u);
+  await expect.poll(() => poster.evaluate((image) => (image as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
   await expect(page.locator("link[rel=canonical]")).toHaveCount(1);
   await expect(page.locator("link[rel=canonical]")).toHaveAttribute("href", "https://procoopio.com.br/projetos/1");
   const process = page.getByText("Processo do projeto", { exact: true });
@@ -69,6 +72,16 @@ for (const width of [320, 390, 768]) {
       await page.goto("/");
       await expect(page.locator("html")).toHaveAttribute("data-theme", colorScheme);
       await expectNoHorizontalOverflow(page);
+      const cover = page.locator(".portfolio-cover");
+      const mode = width < 768 ? "mobile" : "desktop";
+      await expect.poll(() => cover.evaluate((node) => getComputedStyle(node).backgroundImage))
+        .toMatch(new RegExp(`/portfolio-art/cover-${mode}\\.[0-9a-f]{12}\\.webp`, "u"));
+      const response = await page.request.get(await cover.evaluate((node) => {
+        const css = getComputedStyle(node).backgroundImage;
+        return css.match(/url\("([^"]+)"\)/u)?.[1] ?? "";
+      }));
+      expect(response.status()).toBe(200);
+      expect(response.headers()["content-type"]).toContain("image/webp");
 
       if (width < 768) {
         const toggle = page.getByRole("button", { name: "Abrir menu" });
@@ -97,19 +110,12 @@ for (const width of [320, 390, 768]) {
       await page.goto("/projetos/4");
       await expectNoHorizontalOverflow(page);
       await expect(page.locator("[title^='#']")).toHaveCount(5);
-      const specimen = page.getByText("Rocky Compressed", { exact: true });
-      await expect(specimen).toBeVisible();
-      const rangeRows = await specimen.evaluate(async (element) => {
-        await document.fonts.ready;
-        const node = element.firstChild!;
-        const text = node.textContent!;
-        const start = text.indexOf("Compressed");
-        const first = new Range(), last = new Range();
-        first.setStart(node, start); first.setEnd(node, start + 1);
-        last.setStart(node, text.length - 1); last.setEnd(node, text.length);
-        return [first.getBoundingClientRect().y, last.getBoundingClientRect().y];
-      });
-      expect(rangeRows[0]).toBe(rangeRows[1]);
+      const specimen = page.getByRole("img", { name: "Rocky Compressed e Vicente" });
+      await expect(specimen).toHaveAttribute("src", /^\/portfolio-art\/hazard-specimen\.[0-9a-f]{12}\.webp$/u);
+      await specimen.scrollIntoViewIfNeeded();
+      await expect.poll(() => specimen.evaluate((image) => (image as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
+      const mockups = page.locator("#project-mockups").locator("xpath=..").locator("figure img");
+      await expect(mockups).toHaveCount(3);
     });
   }
 }

@@ -4,6 +4,7 @@ import { readdir, readFile } from "node:fs/promises";
 import { join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { gzipSync } from "node:zlib";
+import { publicArtFiles } from "./public-portfolio-art.mjs";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
 const dist = resolve(process.argv[2] ?? join(root, "dist"));
@@ -39,7 +40,7 @@ const records = new Map();
 for (const name of fileNames) {
   const bundle = /^assets\/index-[\w-]+\.(js|css)$/u.exec(name)?.[1];
   const font = /^assets\/(forma-djr-micro|obvia-medium)-[\w-]+\.otf$/u.exec(name)?.[1];
-  const assetHash = approvedAssets.static[name] ?? (font ? approvedAssets.fonts[font] : undefined);
+  const assetHash = approvedAssets.static[name] ?? publicArtFiles.get(name)?.sha ?? (font ? approvedAssets.fonts[font] : undefined);
   assert.ok(expectedDocuments.has(name) || bundle || assetHash, `Unapproved build file: ${name}`);
   const assetKey = font ?? bundle ?? name;
   assert.ok(!seenAssets.has(assetKey), `Duplicate public asset slot: ${assetKey}`);
@@ -57,7 +58,7 @@ for (const name of fileNames) {
   if (name.endsWith(".js")) gzip.js += gzipSync(contents).length;
   if (name.endsWith(".css")) gzip.css += gzipSync(contents).length;
 }
-for (const name of [...Object.keys(approvedAssets.static), ...Object.keys(approvedAssets.fonts)]) {
+for (const name of [...Object.keys(approvedAssets.static), ...Object.keys(approvedAssets.fonts), ...publicArtFiles.keys()]) {
   assert.ok(seenAssets.has(name), `Missing approved asset: ${name}`);
 }
 for (const kind of ["js", "css"]) {
@@ -88,7 +89,7 @@ for (const [name, canonical] of pages) {
   titles.add(title[0]);
   assert.ok(!meta(html, "robots").some((v) => /noindex/iu.test(v)), `Public route noindexed: ${name}`);
   const preloads = links.filter((tag) => readField(tag, "rel") === "preload" && readField(tag, "as") === "image");
-  assert.equal(preloads.length, name === "projetos/2.html" ? 0 : 1, `Responsive image preload: ${name}`);
+  assert.equal(preloads.length, name === "projetos/2.html" ? 0 : name === "index.html" ? 2 : 1, `Responsive image preload: ${name}`);
   if (preloads.length && name !== "index.html") {
     const scripts = [...html.matchAll(/<script\b[^>]*type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/giu)];
     assert.equal(scripts.length, 1, `Missing project JSON-LD in ${name}`);
@@ -96,9 +97,13 @@ for (const [name, canonical] of pages) {
     assert.match(image, /^https:\/\//u, `Non-absolute JSON-LD image in ${name}`);
     assert.equal(image, meta(html, "og:image", "property")[0], `Inconsistent project image in ${name}`);
   }
-  for (const tag of preloads) {
-    assert.match(readField(tag, "imagesrcset") ?? "", /\/media\/.*\s\d+w/u);
-    assert.ok(readField(tag, "imagesizes"), `Missing preload sizes for ${name}`);
+  const expectedPreloads = name === "index.html" ? ["cover-mobile", "cover-desktop"]
+    : [{ "projetos/1.html": "baby-poster", "projetos/3.html": "porsche-poster", "projetos/4.html": "hazard-poster" }[name]].filter(Boolean);
+  for (const [index, tag] of preloads.entries()) {
+    const href = readField(tag, "href");
+    assert.equal(publicArtFiles.get(href?.slice(1))?.name, expectedPreloads[index], `Incorrect artwork preload: ${name}`);
+    if (name === "index.html") assert.equal(readField(tag, "media"),
+      index === 0 ? "(width &lt; 48rem)" : "(width &gt;= 48rem)");
   }
 }
 
