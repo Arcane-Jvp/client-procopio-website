@@ -1,0 +1,11 @@
+/* Reuse the two brand reds in reverse order for the footer artwork only.
+   The link itself keeps its foreground so focus indicators stay visible. */
+.portfolio-footer-social-icon { color: var(--accent-muted); }
+
+@media (prefers-contrast: more) {
+  .portfolio-footer-social-icon { color: var(--portfolio-on-accent); }
+}
+
+@media (forced-colors: active) {
+  .portfolio-footer-social-icon { color: LinkText; }
+}
