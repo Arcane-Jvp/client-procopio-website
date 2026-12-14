@@ -144,3 +144,14 @@ Reproduzir em Chromium com `npm run test:browser`; para cobertura adicional,
 com automação remota habilitada e não houve iPhone físico disponível para
 teste: WebKit do Playwright é cobertura complementar, não certificação do
 Safari/iOS. A migração das imagens para o Cloudinary continua separada.
+
+## Microanimações
+
+A entrada do menu móvel usa apenas opacidade, sem deslocar as áreas de
+toque. A abertura de Processo combina opacidade e deslocamento de 3 px. O menu continua fechando e devolvendo foco
+imediatamente. Controles mantêm a mesma área de toque; a imagem do card é que
+responde ao hover ou ao foco, sem mover os demais cards. O botão de expansão
+gira o ícone existente, e as categorias mudam de cor sem atrasar a filtragem.
+Não há nova animação contínua, bloqueio de rolagem nem biblioteca adicional.
+Com movimento reduzido, as mudanças de estado continuam imediatas e a faixa
+decorativa existente continua parada.

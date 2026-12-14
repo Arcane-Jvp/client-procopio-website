@@ -18,7 +18,7 @@ export default function ProjectHeader({
         <Link
           to="/#projetos"
           aria-label="Ir para projetos"
-          className="grid size-11 place-items-center rounded-md hover:bg-primary/10 focus-visible:outline-2 focus-visible:outline-offset-[-2px]"
+          className="portfolio-motion-control grid size-11 place-items-center rounded-md hover:bg-primary/10 focus-visible:outline-2 focus-visible:outline-offset-[-2px]"
         >
           <Home size={20} aria-hidden />
         </Link>
@@ -33,7 +33,7 @@ export default function ProjectHeader({
           <Link
             to={`/projetos/${prevProject.id}`}
             aria-label={`Projeto anterior ${prevProject.title ?? prevProject.id}`}
-            className="grid size-11 place-items-center rounded-md hover:bg-primary/10 focus-visible:outline-2 focus-visible:outline-offset-[-2px]"
+            className="portfolio-motion-control grid size-11 place-items-center rounded-md hover:bg-primary/10 focus-visible:outline-2 focus-visible:outline-offset-[-2px]"
           >
             <ChevronLeft size={18} aria-hidden />
           </Link>
@@ -51,7 +51,7 @@ export default function ProjectHeader({
           <Link
             to={`/projetos/${nextProject.id}`}
             aria-label={`Próximo projeto ${nextProject.title ?? nextProject.id}`}
-            className="grid size-11 place-items-center rounded-md hover:bg-primary/10 focus-visible:outline-2 focus-visible:outline-offset-[-2px]"
+            className="portfolio-motion-control grid size-11 place-items-center rounded-md hover:bg-primary/10 focus-visible:outline-2 focus-visible:outline-offset-[-2px]"
           >
             <ChevronRight size={18} aria-hidden />
           </Link>

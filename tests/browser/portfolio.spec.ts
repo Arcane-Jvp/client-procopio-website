@@ -215,3 +215,64 @@ test("touch navigation and a cold catalog image failure keep the layout usable",
     }
   }
 });
+
+test("microanimations preserve layout, focus and state with or without reduced motion", async ({ page, browserName }) => {
+  for (const reducedMotion of ["no-preference", "reduce"] as const) {
+    const moving = reducedMotion === "no-preference";
+    await page.emulateMedia({ reducedMotion });
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto("/");
+    const card = page.getByRole("link", { name: "Abrir projeto: Pôster Em Ritmo de Fuga" });
+    await card.scrollIntoViewIfNeeded();
+    const before = await card.boundingBox();
+    await card.hover();
+    const art = card.locator(":scope > :first-child");
+    await expect.poll(() => art.evaluate((el) => getComputedStyle(el).scale)).toBe(moving ? "1.04" : "none");
+    expect(await card.boundingBox()).toEqual(before);
+    await page.mouse.move(8, 100);
+    const lastFilter = page.getByRole("button", { name: "Web Design", exact: true });
+    await lastFilter.focus();
+    await page.keyboard.press("Tab");
+    // WebKit on macOS can reserve plain Tab for controls; Option+Tab includes links.
+    if (browserName === "webkit" && !(await card.evaluate((node) => node === document.activeElement))) {
+      await lastFilter.focus();
+      await page.keyboard.press("Alt+Tab");
+    }
+    await expect(card).toBeFocused();
+    await expect(card).toHaveCSS("outline-style", "solid");
+    await expect.poll(() => art.evaluate((el) => getComputedStyle(el).scale)).toBe(moving ? "1.025" : "none");
+    const logos = page.getByRole("button", { name: "Logos", exact: true });
+    await logos.click();
+    await expect(logos).toHaveAttribute("aria-pressed", "true");
+    await expect(page.locator("#grade-projetos a")).toHaveCount(1);
+
+    await page.setViewportSize({ width: 390, height: 750 });
+    await page.goto("/");
+    const toggle = page.getByRole("button", { name: "Abrir menu" });
+    await toggle.focus();
+    await page.keyboard.press("Enter");
+    const menu = page.getByRole("dialog", { name: "Menu móvel" });
+    await expect(menu.getByRole("link", { name: "Contato" })).toBeFocused();
+    expect(await menu.evaluate((el) => getComputedStyle(el).animationName)).toBe(moving ? "portfolio-menu-in" : "none");
+    await expect(menu).toHaveCSS("translate", "none");
+    await page.keyboard.press("Escape");
+    await expect(menu).toHaveCount(0);
+    await expect(toggle).toBeFocused();
+
+    await page.getByRole("button", { name: "Mostrar mais projetos" }).click();
+    const expanded = page.getByRole("button", { name: "Mostrar menos projetos" });
+    await expect(expanded).toHaveAttribute("aria-expanded", "true");
+    await expect.poll(() => expanded.locator("svg").evaluate((el) => getComputedStyle(el).rotate)).toBe("180deg");
+    await expect(page.locator("#grade-projetos a")).toHaveCount(7);
+
+    await page.goto("/projetos/1");
+    await page.locator("#project-process").focus();
+    await page.keyboard.press("Enter");
+    const details = page.locator("details[open] > .portfolio-motion-details");
+    await expect(details).toBeVisible();
+    expect(await details.evaluate((el) => getComputedStyle(el).animationName)).toBe(moving ? "portfolio-details-in" : "none");
+    await page.keyboard.press("Enter");
+    await expect(details).toHaveCount(0);
+    await expect(page.locator("#project-process")).toBeFocused();
+  }
+});

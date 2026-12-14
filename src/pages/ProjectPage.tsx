@@ -143,9 +143,9 @@ export default function ProjectPage() {
           <details key={project.id} className="group rounded-md bg-foreground md:rounded-xl">
             <summary id="project-process" className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 rounded-md px-3 py-2 font-title focus-visible:outline-2 focus-visible:outline-offset-[-2px] [&::-webkit-details-marker]:hidden md:px-4">
               Processo do projeto
-              <ChevronDown size={18} className="shrink-0 group-open:rotate-180" aria-hidden="true" />
+              <ChevronDown size={18} className="portfolio-motion-chevron shrink-0 group-open:rotate-180" aria-hidden="true" />
             </summary>
-            <div className="grid grid-cols-1 gap-4 p-3 md:grid-cols-3 md:p-4">
+            <div className="portfolio-motion-details grid grid-cols-1 gap-4 p-3 md:grid-cols-3 md:p-4">
               <ProjectGallery galleryImages={project.content.galleryImages} altText={altText} />
             </div>
           </details>
