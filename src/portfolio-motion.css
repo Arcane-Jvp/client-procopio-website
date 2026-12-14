@@ -1,0 +1,66 @@
+/* Motion changes the visual response, never the size or position of a hit area. */
+.portfolio-motion-expand[aria-expanded="true"] > svg { rotate: 180deg; }
+
+@media (prefers-reduced-motion: no-preference) {
+  :root {
+    --portfolio-motion-fast: 140ms;
+    --portfolio-motion-medium: 220ms;
+    --portfolio-motion-ease: cubic-bezier(.2, .7, .2, 1);
+  }
+
+  .portfolio-motion-scrim {
+    animation: portfolio-scrim-in var(--portfolio-motion-fast) ease-out;
+  }
+
+  .portfolio-motion-menu {
+    animation: portfolio-menu-in var(--portfolio-motion-medium) var(--portfolio-motion-ease);
+  }
+
+  .portfolio-motion-card > :first-child,
+  .portfolio-motion-control > svg,
+  .portfolio-motion-chevron,
+  .portfolio-motion-expand > svg {
+    transition: transform var(--portfolio-motion-medium) var(--portfolio-motion-ease),
+      scale var(--portfolio-motion-fast) ease-out,
+      rotate var(--portfolio-motion-fast) ease-out;
+  }
+
+  .portfolio-motion-card:focus-visible > :first-child { scale: 1.025; }
+  .portfolio-motion-control:active > svg { scale: .9; }
+  .portfolio-motion-expand:active > svg { scale: .93; }
+
+  .portfolio-motion-nav,
+  .portfolio-motion-chip {
+    transition: background-color var(--portfolio-motion-fast) ease-out,
+      color var(--portfolio-motion-fast) ease-out,
+      border-color var(--portfolio-motion-fast) ease-out;
+  }
+
+  details[open] > .portfolio-motion-details {
+    animation: portfolio-details-in var(--portfolio-motion-fast) var(--portfolio-motion-ease);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .portfolio-motion-card:hover > :first-child { scale: 1.04; }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) and (hover: hover) and (pointer: fine) {
+  .portfolio-motion-card:hover {
+    outline: 2px solid var(--primary);
+    outline-offset: -2px;
+  }
+}
+
+@keyframes portfolio-scrim-in {
+  from { opacity: 0; }
+}
+
+@keyframes portfolio-menu-in {
+  from { opacity: .88; }
+}
+
+@keyframes portfolio-details-in {
+  from { opacity: .88; translate: 0 -3px; }
+  to { opacity: 1; translate: 0 0; }
+}

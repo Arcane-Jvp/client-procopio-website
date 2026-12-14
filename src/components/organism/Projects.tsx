@@ -1,4 +1,4 @@
-import { ChevronDown, ChevronUp } from "lucide-react";
+import { ChevronDown } from "lucide-react";
 import { useState } from "react";
 import MasonryGallery from "@/components/molecule/MasonryGallery";
 import { useGalleryColumnCount } from "@/components/molecule/useGalleryColumnCount";
@@ -34,7 +34,7 @@ export default function Projects() {
               onClick={() => { setCategory(category === item ? null : item); setExpanded(false); }}
               className="group grid min-h-11 place-items-center rounded-full text-xs focus-visible:outline-2 focus-visible:outline-offset-[-2px] sm:text-sm"
             >
-              <span className="grid min-h-6 place-items-center rounded-full border border-primary/60 px-2.5 group-aria-pressed:bg-primary group-aria-pressed:text-background [[data-theme=light]_&]:border-accent sm:min-h-9 sm:px-3">{item}</span>
+              <span className="portfolio-motion-chip grid min-h-6 place-items-center rounded-full border border-primary/60 px-2.5 group-aria-pressed:bg-primary group-aria-pressed:text-background [[data-theme=light]_&]:border-accent sm:min-h-9 sm:px-3">{item}</span>
             </button>
           ))}
         </div>
@@ -55,10 +55,10 @@ export default function Projects() {
               aria-controls="grade-projetos"
               aria-expanded={expanded}
               aria-label={expanded ? "Mostrar menos projetos" : "Mostrar mais projetos"}
-              className="mt-1 grid size-11 place-items-center rounded-full focus-visible:outline-2 focus-visible:outline-offset-1 [&>svg]:size-7 [&>svg]:rounded-full [&>svg]:bg-accent [&>svg]:text-on-accent [&>svg]:p-1 hover:[&>svg]:bg-accent-muted"
+              className="portfolio-motion-expand mt-1 grid size-11 place-items-center rounded-full focus-visible:outline-2 focus-visible:outline-offset-1 [&>svg]:size-7 [&>svg]:rounded-full [&>svg]:bg-accent [&>svg]:text-on-accent [&>svg]:p-1 hover:[&>svg]:bg-accent-muted"
               onClick={() => setExpanded(!expanded)}
             >
-              {expanded ? <ChevronUp aria-hidden="true" /> : <ChevronDown aria-hidden="true" />}
+              <ChevronDown aria-hidden="true" />
             </button>
           </div>
         )}

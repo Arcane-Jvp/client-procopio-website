@@ -47,7 +47,7 @@ export default function MasonryGallery({
               <Link
                 key={image.id}
                 to={generatePath(PROJECT_ROUTE, { id: image.id })}
-                className={`block overflow-hidden bg-foreground-tint transition-opacity hover:opacity-80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${teaser ? "aspect-2/1" : ""}`}
+                className={`portfolio-motion-card block overflow-hidden bg-foreground-tint focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${teaser ? "aspect-2/1" : ""}`}
                 aria-label={`Abrir projeto: ${image.title ?? image.alt ?? image.id}`}
               >
                 {previewPoster ? (

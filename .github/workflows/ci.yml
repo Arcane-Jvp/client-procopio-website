@@ -48,8 +48,11 @@ jobs:
       - name: Validar o pacote público
         run: npm run test:dist
 
-      - name: Preparar Chromium
-        run: npm exec -- playwright install --with-deps chromium
+      - name: Preparar Chromium e WebKit
+        run: npm exec -- playwright install --with-deps chromium webkit
 
-      - name: Testes no navegador
+      - name: Testes no Chromium
         run: npm run test:browser
+
+      - name: Testes no WebKit
+        run: npm run test:browser -- --browser=webkit

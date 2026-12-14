@@ -74,7 +74,7 @@ function MobileMenu({ onClose }: { onClose: (restoreFocus?: boolean) => void }) 
   return (
     <>
       <div
-        className="fixed inset-0 top-[var(--portfolio-nav-height)] bg-black/40 md:hidden z-30"
+        className="portfolio-motion-scrim fixed inset-0 top-[var(--portfolio-nav-height)] bg-black/40 md:hidden z-30"
         onClick={() => onClose()}
         aria-hidden="true"
       />
@@ -82,7 +82,7 @@ function MobileMenu({ onClose }: { onClose: (restoreFocus?: boolean) => void }) 
         <div
           id="mobile-menu"
           ref={menuRef}
-          className="bg-accent rounded-lg max-h-[calc(100dvh-var(--portfolio-nav-height)-1rem)] overflow-y-auto overscroll-contain"
+          className="portfolio-motion-menu bg-accent rounded-lg max-h-[calc(100dvh-var(--portfolio-nav-height)-1rem)] overflow-y-auto overscroll-contain"
           role="dialog"
           aria-modal="true"
           aria-label="Menu móvel"
@@ -93,7 +93,7 @@ function MobileMenu({ onClose }: { onClose: (restoreFocus?: boolean) => void }) 
                 <Link
                   ref={index === 0 ? firstLinkRef : null}
                   to={link.href}
-                  className="block w-full px-4 py-3 rounded hover:bg-on-accent/10 focus-visible:outline-2 focus-visible:outline-offset-[-2px]"
+                  className="portfolio-motion-nav block w-full px-4 py-3 rounded hover:bg-on-accent/10 focus-visible:outline-2 focus-visible:outline-offset-[-2px]"
                   onClick={() => onClose(false)}
                 >
                   {link.label}
@@ -148,7 +148,7 @@ export default function Navbar() {
             <ul className="flex gap-6 lg:gap-20 xl:gap-30 font-title text-lg">
               {NAV_LINKS.map((link) => (
                 <li key={link.id}>
-                  <Link to={link.href} className="px-4 py-2 rounded hover:bg-on-accent/10 focus-visible:outline-2 focus-visible:outline-offset-2">
+                  <Link to={link.href} className="portfolio-motion-nav px-4 py-2 rounded hover:bg-on-accent/10 focus-visible:outline-2 focus-visible:outline-offset-2">
                     {link.label}
                   </Link>
                 </li>
@@ -160,7 +160,7 @@ export default function Navbar() {
             <button
               type="button"
               ref={mobileToggleRef}
-              className="md:hidden min-h-11 min-w-11 p-2 rounded focus-visible:outline-2 focus-visible:outline-offset-[-2px]"
+              className="portfolio-motion-control md:hidden min-h-11 min-w-11 p-2 rounded focus-visible:outline-2 focus-visible:outline-offset-[-2px]"
               onClick={() => setMobileOpen((open) => !open)}
               aria-controls={mobileOpen ? "mobile-menu" : undefined}
               aria-haspopup="dialog"
