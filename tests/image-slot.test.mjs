@@ -2,12 +2,10 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { createServer } from "vite";
+import { createSsrTestServer } from "./helpers/vite-ssr.mjs";
 
 test("a lazy image with a known ratio occupies its slot before it loads", async () => {
-  const vite = await createServer({
-    server: { middlewareMode: true, ws: false, watch: null },
-  });
+  const vite = await createSsrTestServer();
   try {
     const { default: ImageSlot } = await vite.ssrLoadModule("/src/components/atom/ResponsiveImage.tsx");
     const html = renderToStaticMarkup(createElement(ImageSlot, {

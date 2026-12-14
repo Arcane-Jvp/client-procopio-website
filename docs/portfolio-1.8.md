@@ -85,3 +85,33 @@ A seta móvel só aparece quando há outros projetos para expandir; a prévia
 recolhida mostra parte do quinto card. Não foi adicionado um botão equivalente
 no desktop, onde os projetos da prévia já aparecem todos e a ação do símbolo
 no quadro estático ainda não está definida.
+
+## CI do portfólio
+
+O workflow `.github/workflows/ci.yml` roda em PRs para `main`, pushes em
+`main`, fila de merge e execução manual. Usa Node 24, instalação pelo lockfile,
+lint sem avisos, testes de módulo, TypeScript/build e Chromium no build de
+produção. Não faz deploy nem precisa de segredos ou acesso ao Cloudinary:
+nos testes de navegador, o CDN é substituído por uma imagem de teste local.
+
+`npm run test:dist` valida as rotas aprovadas (quatro cases e a home), canonical,
+Open Graph, sitemap, robots e preloads, exige `noindex` no 404 e bloqueia
+imagens provisórias copiadas para o pacote, inclusive quando renomeadas.
+Limites comprimidos atuais: 112 KiB de JS e 12 KiB de CSS. Atualize os limites
+ou a lista de rotas só com justificativa explícita na revisão.
+
+Para repetir localmente:
+
+```sh
+npm ci
+npm run lint -- --max-warnings=0
+npm test
+npm run build
+npm run test:dist
+npm exec -- playwright install chromium
+npm run test:browser
+```
+
+Para tornar o resultado um requisito de mesclagem, selecione
+`Qualidade do portfólio` na proteção da branch `main` após a primeira
+execução no GitHub. O workflow não altera a proteção da branch por conta própria.

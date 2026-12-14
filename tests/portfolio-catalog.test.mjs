@@ -3,12 +3,10 @@ import { test } from "node:test";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { MemoryRouter } from "react-router-dom";
-import { createServer } from "vite";
+import { createSsrTestServer } from "./helpers/vite-ssr.mjs";
 
 test("catalog previews stay separate from the four public projects", async () => {
-  const vite = await createServer({
-    server: { middlewareMode: true, ws: false, watch: null },
-  });
+  const vite = await createSsrTestServer();
   try {
     const { default: App } = await vite.ssrLoadModule("/src/App.tsx");
     const { projects } = await vite.ssrLoadModule("/src/data/projects/index.ts");

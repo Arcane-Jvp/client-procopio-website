@@ -9,7 +9,12 @@ const template = await readFile(new URL("index.html", dist), "utf8");
 const marker = /<!-- SEO_FALLBACK_START -->[\s\S]*?<!-- SEO_FALLBACK_END -->/u;
 if (!marker.test(template)) throw new Error("Missing static SEO placeholder");
 
-const vite = await createServer({ mode: "production", server: { middlewareMode: true, ws: false, watch: null } });
+const vite = await createServer({
+  mode: "production",
+  appType: "custom",
+  optimizeDeps: { noDiscovery: true, include: [] },
+  server: { middlewareMode: true, ws: false, watch: null },
+});
 try {
   const [{ default: App }, { projects }, { coverPortrait }] = await Promise.all([
     vite.ssrLoadModule("/src/App.tsx"),

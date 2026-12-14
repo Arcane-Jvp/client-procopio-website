@@ -3,14 +3,14 @@ import { test } from "node:test";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { MemoryRouter } from "react-router-dom";
-import { createServer } from "vite";
+import { createSsrTestServer } from "./helpers/vite-ssr.mjs";
 
 const image = (markup, label) => [...markup.matchAll(/<img\b[^>]*>/gu)]
   .map(([element]) => element)
   .find((element) => element.includes(`alt="${label}"`));
 
 test("responsive media preserves the source crop and selects widths per slot", async (t) => {
-  const vite = await createServer({ server: { middlewareMode: true, ws: false, watch: null } });
+  const vite = await createSsrTestServer();
   try {
     const [{ getResponsiveImageUrls }, { default: App }] = await Promise.all([
       vite.ssrLoadModule("/src/utils/cloudinary.ts"),

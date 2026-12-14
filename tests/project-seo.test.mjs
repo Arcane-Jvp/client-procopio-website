@@ -4,12 +4,10 @@ import { test } from "node:test";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { MemoryRouter } from "react-router-dom";
-import { createServer } from "vite";
+import { createSsrTestServer } from "./helpers/vite-ssr.mjs";
 
 test("project canonical and share URLs match the public project route", async (t) => {
-  const vite = await createServer({
-    server: { middlewareMode: true, ws: false, watch: null },
-  });
+  const vite = await createSsrTestServer();
 
   try {
     const { default: App } = await vite.ssrLoadModule("/src/App.tsx");

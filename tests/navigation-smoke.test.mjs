@@ -3,12 +3,10 @@ import { test } from "node:test";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { MemoryRouter } from "react-router-dom";
-import { createServer } from "vite";
+import { createSsrTestServer } from "./helpers/vite-ssr.mjs";
 
 test("case toolbar links back to the catalog and retains adjacent case targets", async () => {
-  const vite = await createServer({
-    server: { middlewareMode: true, ws: false, watch: null },
-  });
+  const vite = await createSsrTestServer();
   try {
     const { default: ProjectHeader } = await vite.ssrLoadModule("/src/components/organism/ProjectHeader.tsx");
     const markup = renderToStaticMarkup(createElement(
