@@ -24,3 +24,6 @@ dist-ssr
 *.sw?
 .github/copilot-instructions.md
 AGENTS.md
+# Unapproved Figma exports, visible only in the local development preview.
+src/assets/figma-preview/*
+!src/assets/figma-preview/README.md

@@ -1,3 +1,4 @@
+import { figmaProjectPreview } from "@/data/figmaPreview";
 import { ChevronDown } from "lucide-react";
 import { generatePath, useParams, Link } from "react-router-dom";
 
@@ -36,6 +37,7 @@ export default function ProjectPage() {
     );
   }
 
+  const preview = figmaProjectPreview(project.id);
   const altText = project.alt ?? project.title ?? "Projeto";
 
   // Índice e navegação entre projetos (anterior/próximo)
@@ -85,7 +87,10 @@ export default function ProjectPage() {
 
         {project.draft && <p className="rounded-xl bg-foreground p-4 text-sm">Prévia editorial. Materiais provisórios, não publicados.</p>}
         <div className="grid items-stretch gap-2.5 md:gap-4 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]">
-          {typeof project.src === "string" ? (
+          {preview?.poster ? (
+            <ResponsiveImage src={preview.poster} alt={altText} loading="eager" fetchPriority="high"
+              objectFit="contain" aspectRatio="1 / 1.414" containerClassName="self-start rounded-md md:rounded-xl bg-foreground" />
+          ) : typeof project.src === "string" ? (
             <ResponsiveImage
               src={project.src}
               srcSet={project.srcSet}
@@ -114,7 +119,7 @@ export default function ProjectPage() {
               description={project.description ?? undefined}
             />
             <ColorPalette
-              colors={project.content?.palette}
+              colors={preview?.palette ?? project.content?.palette}
             />
             {!!project.content?.comments?.length && (
               <ProjectFeedback
@@ -128,7 +133,8 @@ export default function ProjectPage() {
         <ProjectShowcase
           typography={project.content?.typography}
           typographyColors={project.content?.typographyColors}
-          mockups={project.content?.mockups}
+          mockups={preview?.mockups ?? project.content?.mockups}
+          specimen={preview?.specimen}
         />
         {!!project.content?.galleryImages?.length && (
           <details key={project.id} className="group rounded-md bg-foreground md:rounded-xl">

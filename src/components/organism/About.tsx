@@ -1,3 +1,4 @@
+import { figmaPreview } from "@/data/figmaPreview";
 import { getResponsiveImageUrls } from "@/utils/cloudinary";
 import ResponsiveImage from "@/components/atom/ResponsiveImage";
 import "./About.css";
@@ -23,6 +24,9 @@ const stickerImage = getResponsiveImageUrls({
 });
 
 export default function About() {
+  const portrait = figmaPreview("about-portrait");
+  const notebook = figmaPreview("about-services");
+  const stickers = figmaPreview("about-stickers");
   return (
     <section
       id="sobre"
@@ -44,9 +48,9 @@ export default function About() {
             comuniquem sua mensagem de forma clara, criativa e eficiente.
           </p>
         </div>
-        <figure className="portfolio-about__image portfolio-about__portrait">
+        <figure className="portfolio-about__image portfolio-about__portrait" data-figma-portrait={portrait ? "" : undefined}>
           <ResponsiveImage
-            {...profileImage}
+            {...(portrait ? { src: portrait } : profileImage)}
             alt="Retrato de Procópio"
             containerClassName="w-full h-full"
           />
@@ -57,7 +61,7 @@ export default function About() {
       <div className="portfolio-about__row portfolio-about__row--services">
         <figure className="portfolio-about__image">
           <ResponsiveImage
-            {...notebookImage}
+            {...(notebook ? { src: notebook } : notebookImage)}
             alt="Exemplo de projeto do portfólio"
             containerClassName="w-full h-full"
           />
@@ -118,7 +122,7 @@ export default function About() {
 
         <figure className="portfolio-about__image bg-foreground">
           <ResponsiveImage
-            {...stickerImage}
+            {...(stickers ? { src: stickers } : stickerImage)}
             alt="Amostra de adesivos e artes"
             containerClassName="w-full h-full"
           />

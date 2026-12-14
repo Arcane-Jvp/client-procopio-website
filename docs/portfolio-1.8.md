@@ -15,7 +15,7 @@ Rastreio: issues #5 a #17 do repositório. Referência de trabalho: a auditoria 
 - Instalação: `npm ci`. Desenvolvimento: `npm run dev`. Validação: `npm run lint`, `npm test` e `npm run build`.
 - A aba de desenvolvimento mostra sete projetos: quatro existentes e três rascunhos marcados. Os rascunhos têm rotas para revisão, mensagem editorial e `noindex`. **O build público padrão contém apenas os quatro cases existentes.** Não usar `VITE_SHOW_PORTFOLIO_DRAFTS=true` em produção.
 - Os arquivos 1–4 e a home têm título, canonical, Open Graph e Twitter no HTML inicial. Elementos auxiliares do site, como filtros e tema, precisam de JavaScript. A configuração de hosting ainda deve ser verificada no ambiente de preview antes da publicação.
-- Não há cópia de arte inédita do Figma no repositório. Não usar o Markdown privado de auditoria ou suas capturas como ativos do site.
+- Nenhuma exportação privada do Figma é versionada. Não usar o Markdown privado de auditoria ou suas capturas como ativos do site.
 
 ## Última revisão editorial
 
@@ -53,3 +53,35 @@ Comparação entre o build anterior (`b6101b4`) e o build otimizado, servidos lo
 Nos dois tamanhos, Baby Driver passou de cinco para duas requisições de imagem com Processo fechado. A home manteve 14 requisições; o ganho ali veio de servir larguras adequadas em vez de arquivos grandes reduzidos pelo navegador. Cada capa crítica recebe preload responsivo no HTML estático, sem segunda requisição da mesma imagem na medição. O JS minificado caiu de 298,30 para 295,88 kB. Não extrapolar esses números para LCP em produção, outras densidades ou rede móvel real.
 
 Repetir com `npm run build` e `npm run preview`, usando novas abas isoladas, mesmas dimensões e cache desativado, e comparando os bytes transferidos pelo painel Network. Na comparação de 12 capturas (home, Baby Driver e ML; 390/1440 px; claro/escuro), os elementos medidos variaram no máximo 0,4 CSS px, por arredondamento das imagens responsivas. A ordem, o conteúdo e as dimensões dos controles foram preservados.
+
+## Uso provisório de artes exportadas do Figma
+
+Em Black Water, a prévia Vite usa os WebP de `src/assets/figma-preview/`.
+O material veio do botão Exportar do Figma: arquivos individuais extraídos
+dos PDFs exportados, faixas tipográficas extraídas dos mesmos PDFs e somente
+a arte (sem o cabeçalho) do quadro móvel exportado em PNG. Foram preparados
+33 arquivos para capas, Sobre, pôsteres, espécimes e aplicações dos cases.
+Eles não são capturas do navegador nem dependem de URLs temporárias do Figma.
+
+- **Dev local apenas:** os binários estão ignorados pelo Git e não são copiados
+  para `dist`. O build padrão continua com quatro cases, URLs Cloudinary
+  existentes e só os placeholders públicos anteriores nas seções sem mídia final.
+  Material pessoal e os convites não devem ser incluídos no build público sem
+  aprovação editorial. Não ligar `VITE_SHOW_PORTFOLIO_DRAFTS` em produção.
+- **Fallback:** sem os arquivos locais, o dev continua usando os pôsteres do
+  Cloudinary e os placeholders que já existiam. As paletas 5–7 disponíveis
+  na prévia são amostras digitais dos quadros, não valores de impressão.
+- **Substituição obrigatória:** aprovar e subir cada imagem ao Cloudinary. Usar os
+  links versionados ou public IDs correspondentes e `getResponsiveImageUrls`;
+  manter as variantes desktop/mobile da capa, o enquadramento de Sobre e a
+  correspondência de espécimes/mockups por case. Substituir o seletor
+  `src/data/figmaPreview.ts` pelas referências aprovadas ligadas aos dados
+  editoriais; remover os WebP temporários da pasta após validar essa troca.
+- **Gate de publicação:** confirmar que `dist` não tem exportações privadas
+  nem rotas dos rascunhos e rever Safari/iOS, foco, contraste e cortes com as
+  artes finais. Publicar cada rascunho ainda depende de aceite separado.
+
+A seta móvel só aparece quando há outros projetos para expandir; a prévia
+recolhida mostra parte do quinto card. Não foi adicionado um botão equivalente
+no desktop, onde os projetos da prévia já aparecem todos e a ação do símbolo
+no quadro estático ainda não está definida.

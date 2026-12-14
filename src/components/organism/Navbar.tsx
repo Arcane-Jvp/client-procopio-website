@@ -134,11 +134,11 @@ export default function Navbar() {
   return (
     <>
       <div data-fixed-navbar className="fixed top-0 left-0 right-0 h-[var(--portfolio-nav-height)] z-50 bg-accent">
-        <div className="w-full px-3 md:px-8 h-full flex items-center justify-between text-on-accent">
+        <div className="w-full px-[clamp(1.25rem,10.75vw,2.625rem)] md:px-8 h-full flex items-center justify-between text-on-accent">
           <Link
             to="/"
             onClick={() => window.scrollTo(0, 0)}
-            className="flex min-h-11 w-11 items-center rounded focus-visible:outline-2 focus-visible:outline-offset-2 md:w-15"
+            className="flex min-h-11 w-[clamp(2.75rem,15.4vw,3.75rem)] items-center rounded focus-visible:outline-2 focus-visible:outline-offset-2 md:w-15"
             aria-label="Voltar ao topo"
           >
             <Logo className="w-full" ariaLabel="Logo" />
@@ -168,9 +168,9 @@ export default function Navbar() {
               aria-label={mobileOpen ? "Fechar menu" : "Abrir menu"}
             >
               {mobileOpen ? (
-                <X className="w-6 h-6" aria-hidden="true" />
+                <X className="size-7" aria-hidden="true" />
               ) : (
-                <Menu className="w-6 h-6" aria-hidden="true" />
+                <Menu className="size-7" aria-hidden="true" />
               )}
             </button>
 

@@ -22,7 +22,7 @@ export interface ProjectItem {
     palette?: string[];
     typography?: string[];
     typographyColors?: string[];
-    mockups?: { title: string; image?: ResponsiveImageUrls; aspectRatio?: string }[];
+    mockups?: { title: string; image?: Pick<ResponsiveImageUrls, "src"> & Partial<ResponsiveImageUrls>; aspectRatio?: string; objectFit?: "cover" | "contain" }[];
     galleryImages?: GalleryItem[];
     comments?: { name: string; date: string; comment: string; photo: ResponsiveImageUrls }[];
   };

@@ -91,12 +91,32 @@
   .portfolio-cover__pattern { grid-template-columns: repeat(5, minmax(0, 1fr)); }
   .portfolio-cover__word--desktop { display: none; }
   .portfolio-cover__word--mobile { display: block; width: 73%; height: 41%; }
-  .portfolio-cover__signature { width: 23%; top: 2%; font-size: clamp(2.2rem, 15vw, 10rem); gap: .65rem; }
-  .portfolio-cover__signature span { writing-mode: vertical-rl; }
-  .portfolio-cover__mark { transform: rotate(90deg); width: 75%; margin-top: 10%; margin-bottom: 13%; }
+  .portfolio-cover__signature { width: 24%; top: 2%; right: .4%; font-size: 22vw; gap: .7rem; }
+  .portfolio-cover__signature span { writing-mode: vertical-rl; font-weight: 700; letter-spacing: -.04em; }
+  .portfolio-cover__mark { transform: rotate(90deg); width: 84%; margin-top: 10%; margin-bottom: 15%; }
   .portfolio-cover__roles, .portfolio-cover__tagline { top: 43%; font-size: clamp(.82rem, 4.1vw, 2rem); }
   .portfolio-cover__roles { left: 1.5%; }
   .portfolio-cover__tagline { right: 1.5%; }
   .portfolio-cover__portrait { width: 100%; height: 59%; }
   .portfolio-cover__portrait img { object-position: 50% 0%; transform: scale(1.25); }
+}
+
+
+/* The approved local export is artwork, not the navigation or a page screenshot. */
+.portfolio-cover__composition { display: contents; }
+
+@media (width >= 48rem) {
+  .portfolio-cover[data-figma-desktop] {
+    background: #660c16 var(--figma-cover-desktop) center / cover no-repeat;
+  }
+  .portfolio-cover[data-figma-desktop] .portfolio-cover__composition { display: none; }
+}
+
+@media (width < 48rem) {
+  .portfolio-cover[data-figma-mobile] {
+    aspect-ratio: 900 / 1600;
+    background: #660c16 var(--figma-cover-mobile) center / cover no-repeat;
+  }
+  .portfolio-cover[data-figma-mobile] .portfolio-cover__composition { display: none; }
+  .portfolio-cover[data-figma-mobile] + .portfolio-about { margin-top: clamp(1.05rem, 6.33vw, 1.75rem); }
 }

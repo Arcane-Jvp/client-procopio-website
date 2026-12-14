@@ -11,8 +11,8 @@
 .portfolio-about__card { padding: clamp(.8rem, 1.3vw, 1.55rem); background: var(--foreground); }
 .portfolio-about__image { position: relative; overflow: hidden; margin: 0; }
 .portfolio-about__portrait { background: #680b14; }
-.portfolio-about__portrait img { filter: saturate(.65) contrast(1.08) brightness(.8); }
-.portfolio-about__portrait::after {
+.portfolio-about__portrait:not([data-figma-portrait]) img { filter: saturate(.65) contrast(1.08) brightness(.8); }
+.portfolio-about__portrait:not([data-figma-portrait])::after {
   content: "";
   position: absolute;
   inset: 0;
@@ -32,6 +32,10 @@
 .portfolio-about__services dd { margin: 0; }
 .portfolio-about__school { display: flex; align-items: baseline; gap: .45rem; justify-content: space-between; }
 .portfolio-about__school + .portfolio-about__school { margin-top: .6rem; }
+
+@media (48rem <= width < 64rem) {
+  .portfolio-about__services > div { grid-template-columns: minmax(0, 1fr); gap: .2rem; }
+}
 
 @media (width < 48rem) {
   .portfolio-about { margin-top: .5rem; }
