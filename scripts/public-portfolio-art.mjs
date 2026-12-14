@@ -4,7 +4,7 @@ import { mkdir, readFile, writeFile } from "node:fs/promises";
 
 const inventory = JSON.parse(await readFile(new URL("../src/data/publicPortfolioArt.json", import.meta.url), "utf8"));
 export const publicArtFiles = new Map(Object.entries(inventory).map(([name, sha]) => {
-  assert.match(name, /^(?:about|cover|baby|porsche|hazard)-[a-z0-9-]+$/u, `Unapproved art slot: ${name}`);
+  assert.match(name, /^(?:about|cover|baby|porsche|hazard|tfi|duda|time)-[a-z0-9-]+$/u, `Unapproved art slot: ${name}`);
   assert.match(sha, /^[0-9a-f]{64}$/u, `Invalid hash for ${name}`);
   return [`portfolio-art/${name}.${sha.slice(0, 12)}.webp`, { name, sha }];
 }));

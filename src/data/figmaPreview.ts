@@ -6,8 +6,8 @@ export function publicPortfolioArt(name: string): string | undefined {
   return `/portfolio-art/${name}.${digest.slice(0, 12)}.webp`;
 }
 
-// Exports for unpublished cases stay in the dev preview; only entries in the
-// explicit public art inventory are available in the production application.
+// The development server can load source exports; production serves only
+// the explicit, hash-verified public artwork inventory.
 const assets = import.meta.env.DEV && !import.meta.env.SSR
   ? import.meta.glob("/src/assets/figma-preview/*.webp")
   : {};
@@ -29,8 +29,6 @@ const projects: Record<string, { prefix: string; fonts?: string[]; specimenHeigh
 };
 
 export function figmaProjectPreview(id: string) {
-  if ((id === "5" || id === "6" || id === "7") &&
-    (import.meta.env.MODE === "production" || import.meta.env.PROD || import.meta.env.SSR)) return undefined;
   const project = projects[id];
   if (!project) return undefined;
 

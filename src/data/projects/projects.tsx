@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 
 import type { ResponsiveImageUrls } from "@/utils/cloudinary";
 import LogoMl from "@/components/atom/LogoMl";
+import { publicPortfolioArt } from "@/data/figmaPreview";
 import {
   babyDriverPosterImage,
   commentLogoMP,
@@ -16,7 +17,6 @@ export interface ProjectItem {
   src: string | ReactNode;
   alt?: string;
   title?: string;
-  draft?: boolean;
   description?: string;
   content?: {
     palette?: string[];
@@ -29,6 +29,12 @@ export interface ProjectItem {
   srcSet?: string;
   placeholderSrc?: string;
   sizes?: string;
+}
+
+function provisionalPoster(name: string): string {
+  const asset = publicPortfolioArt(`${name}-poster`);
+  if (!asset) throw new Error(`Missing approved poster: ${name}`);
+  return asset;
 }
 
 export const projects: ProjectItem[] = [
@@ -103,6 +109,27 @@ export const projects: ProjectItem[] = [
       mockups: [{"title": "Pôster em painel"}, {"title": "Pôster curvado"}, {"title": "Pôster instalado"}],
       galleryImages: projectsGallery.hazard,
     },
+  },
+  {
+    id: "5",
+    src: provisionalPoster("tfi"),
+    alt: "Capa amarela do Cardápio TFI",
+    title: "Cardápio TFI",
+    description: "Identidade visual e projeto gráfico de um cardápio para um trabalho de conclusão de curso em Gastronomia. As ilustrações de ingredientes e a paleta dourada conectam a capa ao menu e às aplicações impressas.",
+  },
+  {
+    id: "6",
+    src: provisionalPoster("duda"),
+    alt: "Convite de aniversário da Duda inspirado em Monster High",
+    title: "Convite Duda",
+    description: "Convite de aniversário inspirado em Monster High. O lettering rosa, os personagens e a moldura escura dão personalidade à peça e organizam as informações da festa.",
+  },
+  {
+    id: "7",
+    src: provisionalPoster("time"),
+    alt: "Pôster azul Time Move Slow, com uma figura branca a cavalo",
+    title: "Time Move Slow",
+    description: "Pôster autoral inspirado na música Time Moves Slow, da banda BADBADNOTGOOD. A figura a cavalo, a tipografia em destaque e os tons de azul traduzem o clima da faixa.",
   },
 ];
 

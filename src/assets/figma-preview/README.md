@@ -1,9 +1,9 @@
 # Artes provisórias exportadas do Figma
 
 As 33 imagens desta pasta são versionadas. A prévia local usa os arquivos
-originais. O build público copia apenas as 20 entradas autorizadas em
+originais. As 33 artes foram aprovadas provisoriamente para o build dos
+sete cases. O build copia apenas as entradas do inventário
 `src/data/publicPortfolioArt.json` e usa URLs versionadas por hash.
-Os cases em rascunho e suas 13 artes não são servidos em produção.
 
 A capa móvel é o trecho de arte da exportação, sem a interface da página.
 As faixas tipográficas e os mockups vieram dos arquivos exportados, não de

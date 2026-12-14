@@ -6,7 +6,7 @@ import { PROJECT_ROUTE } from "@/routes";
 import type { ProjectItem } from "@/data/projects";
 import { CATALOG_SIZES } from "@/utils/portfolioImageSizes";
 
-type MasonryImage = Pick<ProjectItem, "id" | "src" | "alt" | "title" | "draft" | "srcSet" | "placeholderSrc">;
+type MasonryImage = Pick<ProjectItem, "id" | "src" | "alt" | "title" | "srcSet" | "placeholderSrc">;
 
 const templates: Record<number, string[][]> = {
   2: [["1", "3", "6"], ["2", "4", "5", "7"]],
@@ -48,7 +48,7 @@ export default function MasonryGallery({
                 key={image.id}
                 to={generatePath(PROJECT_ROUTE, { id: image.id })}
                 className={`block overflow-hidden bg-foreground-tint transition-opacity hover:opacity-80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${teaser ? "aspect-2/1" : ""}`}
-                aria-label={`Abrir projeto: ${image.title ?? image.alt ?? image.id}${image.draft ? " (prévia)" : ""}`}
+                aria-label={`Abrir projeto: ${image.title ?? image.alt ?? image.id}`}
               >
                 {previewPoster ? (
                   <ResponsiveImage src={previewPoster} alt={image.alt ?? ""} aspectRatio="1 / 1.4142" fetchPriority="low" />
@@ -63,7 +63,7 @@ export default function MasonryGallery({
                     fetchPriority="low"
                   />
                 ) : (
-                  <div className={image.draft ? (teaser ? "h-full" : "aspect-[1/1.4142]") : "flex aspect-[1.23] items-center justify-center p-3 sm:p-4"}>
+                  <div className="flex aspect-[1.23] items-center justify-center p-3 sm:p-4">
                     {image.src}
                   </div>
                 )}

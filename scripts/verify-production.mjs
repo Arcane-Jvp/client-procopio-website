@@ -11,7 +11,7 @@ const dist = resolve(process.argv[2] ?? join(root, "dist"));
 const approvedAssets = JSON.parse(await readFile(new URL("./public-asset-manifest.json", import.meta.url), "utf8"));
 const site = "https://procoopio.com.br";
 // Publishing another case requires an intentional change to this contract.
-const routes = ["1", "2", "3", "4"];
+const routes = ["1", "2", "3", "4", "5", "6", "7"];
 const pages = new Map([
   ["index.html", `${site}/`],
   ...routes.map((id) => [`projetos/${id}.html`, `${site}/projetos/${id}`]),
@@ -50,7 +50,7 @@ for (const name of fileNames) {
   if (assetHash) assert.equal(hash(contents), assetHash, `Unexpected content for approved asset: ${name}`);
   if (/\.(?:html|js|css|xml)$/iu.test(name)) {
     const string = contents.toString("utf8");
-    assert.doesNotMatch(string, /figma-preview\/|VITE_SHOW_PORTFOLIO_DRAFTS|\/projetos\/(?:5|6|7)(?=[/?#"'\s<`]|$)/iu,
+    assert.doesNotMatch(string, /figma-preview\/|VITE_SHOW_PORTFOLIO_DRAFTS/iu,
       `Preview-only route or asset in ${name}`);
     assert.doesNotMatch(string, /data:image\/(?:webp|avif|png|jpe?g|gif)[;,]/iu, `Unapproved inline raster asset in ${name}`);
     records.set(name, string);
@@ -96,9 +96,10 @@ for (const [name, canonical] of pages) {
     const { image } = JSON.parse(scripts[0][1]);
     assert.match(image, /^https:\/\//u, `Non-absolute JSON-LD image in ${name}`);
     assert.equal(image, meta(html, "og:image", "property")[0], `Inconsistent project image in ${name}`);
+    assert.equal(new URL(image).pathname, readField(preloads[0], "href"), `JSON-LD points away from the poster: ${name}`);
   }
   const expectedPreloads = name === "index.html" ? ["cover-mobile", "cover-desktop"]
-    : [{ "projetos/1.html": "baby-poster", "projetos/3.html": "porsche-poster", "projetos/4.html": "hazard-poster" }[name]].filter(Boolean);
+    : [{ "projetos/1.html": "baby-poster", "projetos/3.html": "porsche-poster", "projetos/4.html": "hazard-poster", "projetos/5.html": "tfi-poster", "projetos/6.html": "duda-poster", "projetos/7.html": "time-poster" }[name]].filter(Boolean);
   for (const [index, tag] of preloads.entries()) {
     const href = readField(tag, "href");
     assert.equal(publicArtFiles.get(href?.slice(1))?.name, expectedPreloads[index], `Incorrect artwork preload: ${name}`);

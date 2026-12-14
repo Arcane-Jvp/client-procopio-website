@@ -24,10 +24,10 @@ test("public route contract, catalog filters, and anchored case return", async (
   const errors: string[] = [];
   page.on("pageerror", (error) => errors.push(error.message));
 
-  for (const path of ["/", "/projetos/1", "/projetos/2", "/projetos/3", "/projetos/4"]) {
+  for (const path of ["/", "/projetos/1", "/projetos/2", "/projetos/3", "/projetos/4", "/projetos/5", "/projetos/6", "/projetos/7"]) {
     expect((await request.get(path)).status()).toBe(200);
   }
-  for (const path of ["/projetos/5", "/projetos/6", "/projetos/7", "/projetos/999",
+  for (const path of ["/projetos/8", "/projetos/999",
     "/src/assets/figma-preview/duda-poster.webp", "/portfolio-art/duda-poster.webp"]) {
     expect((await request.get(path)).status(), path).toBe(404);
   }
@@ -35,14 +35,14 @@ test("public route contract, catalog filters, and anchored case return", async (
   await page.goto("/");
   await expect(page.getByRole("heading", { name: "Portfólio 2026" })).toBeAttached();
   const cards = page.locator("#grade-projetos a");
-  await expect(cards).toHaveCount(4);
+  await expect(cards).toHaveCount(7);
   await page.getByRole("button", { name: "Logos", exact: true }).click();
   await expect(cards).toHaveCount(1);
   await expect(cards.first()).toHaveAttribute("href", "/projetos/2");
   await page.getByRole("button", { name: "Web Design", exact: true }).click();
   await expect(page.getByText("Nenhum projeto nesta categoria.")).toBeVisible();
   await page.getByRole("button", { name: "Mostrar todos os projetos" }).click();
-  await expect(cards).toHaveCount(4);
+  await expect(cards).toHaveCount(7);
 
   await page.getByRole("link", { name: "Abrir projeto: Pôster Em Ritmo de Fuga" }).click();
   await expect(page).toHaveURL(/\/projetos\/1$/u);
@@ -83,6 +83,16 @@ for (const width of [320, 390, 768]) {
       expect(response.status()).toBe(200);
       expect(response.headers()["content-type"]).toContain("image/webp");
 
+      if (width < 640) {
+        const cards = page.locator("#grade-projetos a");
+        await expect(cards).toHaveCount(5);
+        await page.getByRole("button", { name: "Mostrar mais projetos", exact: true }).click();
+        await expect(cards).toHaveCount(7);
+        await expect(page.getByRole("link", { name: "Abrir projeto: Time Move Slow" })).toBeVisible();
+        await page.getByRole("button", { name: "Mostrar menos projetos", exact: true }).click();
+        await expect(cards).toHaveCount(5);
+      }
+
       if (width < 768) {
         const toggle = page.getByRole("button", { name: "Abrir menu" });
         await toggle.focus();
@@ -119,3 +129,14 @@ for (const width of [320, 390, 768]) {
     });
   }
 }
+
+test("newly released cases serve their real artwork and approved mockups", async ({ page }) => {
+  for (const [id, slug, mockupCount] of [["5", "tfi", 3], ["6", "duda", 2], ["7", "time", 3]] as const) {
+    await page.goto(`/projetos/${id}`);
+    const poster = page.locator(`main img[src^="/portfolio-art/${slug}-poster."]`);
+    await expect(poster).toBeVisible();
+    await expect.poll(() => poster.evaluate((image) => (image as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
+    await expect(page.getByRole("region", { name: "Mockups" }).locator("figure img")).toHaveCount(mockupCount);
+    await expect(page.locator('meta[name="robots"][content*="noindex"]')).toHaveCount(0);
+  }
+});

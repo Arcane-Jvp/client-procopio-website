@@ -2,7 +2,7 @@ import { ChevronDown, ChevronUp } from "lucide-react";
 import { useState } from "react";
 import MasonryGallery from "@/components/molecule/MasonryGallery";
 import { useGalleryColumnCount } from "@/components/molecule/useGalleryColumnCount";
-import { portfolioProjects } from "@/data/projects/previewProjects";
+import { projects } from "@/data/projects";
 
 const categories = ["Design Gráfico", "Logos", "Web Design"] as const;
 type Category = typeof categories[number];
@@ -14,8 +14,8 @@ export default function Projects() {
   const [category, setCategory] = useState<Category | null>(null);
   const [expanded, setExpanded] = useState(false);
   const filtered = category
-    ? portfolioProjects.filter(({ id }) => categoryFor(id) === category)
-    : portfolioProjects;
+    ? projects.filter(({ id }) => categoryFor(id) === category)
+    : projects;
   const visible = columns === 2 && !category && !expanded
     ? filtered.filter(({ id }) => mobileFeatured.has(id))
     : filtered;

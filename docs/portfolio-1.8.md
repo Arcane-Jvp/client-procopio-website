@@ -8,22 +8,22 @@ Rastreio: issues #5 a #17 do repositório. Referência de trabalho: a auditoria 
 | Cases | Referências desktop por trabalho; detalhes mobile rotulados 1.6 no arquivo consultado | Manter ordem mobile robusta e blocos editoriais opcionais. Introduzir Fonte/Mockups em Baby Driver, Porsche e Hazard sem perder Processo; ML mantém o depoimento sem blocos fictícios. |
 | Catálogo | Quatro colunas desktop, duas no celular, categorias e controle circular visíveis | Chips filtram a coleção; selecionar novamente remove o filtro. Se a categoria não tem trabalhos, há ação de retorno. O controle móvel expande apenas quando há itens escondidos. As interações escolhidas ainda precisam de validação editorial, já que um quadro estático não confirma o comportamento. |
 | Retorno e mídia | Auditoria de estabilidade e navegação | Reserva de espaço para pôsteres; casa e retorno apontam ao índice; âncoras respeitam barra fixa, foco e mobilidade. |
-| SEO | Páginas públicas 1–4 e sitemap | O build gera HTML com metadados por rota antes do JavaScript. React assume os metadados depois do boot, sem duplicá-los. Os rascunhos não são incluídos no sitemap ou HTML público. |
+| SEO | Páginas públicas 1–4 e sitemap | O build gera HTML com metadados por rota antes do JavaScript. React assume os metadados depois do boot, sem duplicá-los. |
 
 ## Prévia e publicação
 
 - Instalação: `npm ci`. Desenvolvimento: `npm run dev`. Validação: `npm run lint`, `npm test` e `npm run build`.
-- A aba de desenvolvimento mostra sete projetos: quatro existentes e três rascunhos marcados. Os rascunhos têm rotas para revisão, mensagem editorial e `noindex`. **O build público padrão contém apenas os quatro cases existentes.** Não usar `VITE_SHOW_PORTFOLIO_DRAFTS=true` em produção.
-- Os arquivos 1–4 e a home têm título, canonical, Open Graph e Twitter no HTML inicial. Elementos auxiliares do site, como filtros e tema, precisam de JavaScript. A configuração de hosting ainda deve ser verificada no ambiente de preview antes da publicação.
+- Desenvolvimento e produção listam os sete cases autorizados. No celular, cinco aparecem antes de expandir o catálogo; as sete páginas respondem em links diretos.
+- Os arquivos 1–7 e a home têm título, canonical, Open Graph e Twitter no HTML inicial. Elementos auxiliares do site, como filtros e tema, precisam de JavaScript. A configuração de hosting ainda deve ser verificada no ambiente de preview antes da publicação.
 - As exportações provisórias aprovadas para este PR são versionadas (ver seção abaixo). Não usar o Markdown privado de auditoria ou suas capturas como ativos do site.
 
 ## Última revisão editorial
 
-Antes de publicar, substituir retrato/arte de capa e mockups provisórios por arquivos autorizados; validar textos de perfil e serviço, variantes claras/escuras, e selecionar descrições e visuais definitivos dos três novos trabalhos. Confirmar filtros e padrão mobile dos cases com o cliente. Quando aprovados, mover os novos registros de preview para a lista pública com IDs estáveis e atualizar sitemap, metadados e testes. Não confundir aprovação para editar com aprovação para publicar.
+O PR inclui as artes temporárias aprovadas e os sete registros públicos com IDs estáveis. Na migração para Cloudinary, manter as rotas e conferir novamente textos, enquadramentos, temas e o layout de celular. O uso provisório não autoriza alterações futuras de catálogo sem validação.
 
 Repetir desktop/notebook/tablet, telefone estreito, foco, teclado, movimento reduzido e contraste após trocar os ativos. O Chromium emulado não substitui Safari/iOS real.
 
-## Verificação integrada em 14/12/2026
+## Verificação integrada da etapa anterior em 14/12/2026
 
 - Lint, 9 verificações automatizadas (incluindo os quatro casos de metadados) e build passaram no Black Water.
 - Chromium local: home em 320, 390, 430, 900, 1440 e 1920 CSS px; sete rotas de case a 320, 390 e 1440 (21 combinações). Sem rolagem horizontal nas combinações verificadas; alturas da grade conferidas entre o primeiro render e a chegada à seção.
@@ -63,16 +63,15 @@ a arte (sem o cabeçalho) do quadro móvel exportado em PNG. Foram preparados
 33 arquivos para capas, Sobre, pôsteres, espécimes e aplicações dos cases.
 Eles não são capturas do navegador nem dependem de URLs temporárias do Figma.
 
-- **Publicação temporária:** as 33 exportações estão no Git, mas o build copia
-  apenas as 20 entradas aprovadas em `src/data/publicPortfolioArt.json`, com
-  nomes versionados por hash. São as capas, as imagens de Sobre e a arte dos
-  cases já publicados. O build padrão ainda tem quatro cases: as 13 artes de
-  TFI, Duda e Time Move Slow continuam sem rota e fora de `dist`.
-  Não ligar `VITE_SHOW_PORTFOLIO_DRAFTS` em produção.
+- **Publicação temporária:** as 33 exportações estão no Git e foram aprovadas
+  para o build dos sete cases. O build copia apenas a lista explícita em
+  `src/data/publicPortfolioArt.json`, com nomes versionados por hash.
+  TFI, Duda e Time Move Slow usam as rotas 5, 6 e 7, estão no catálogo e constam
+  no sitemap, sem flag de prévia.
 - **Fallback:** onde não há uma exportação aprovada, o site usa a mídia
   existente do Cloudinary ou o placeholder. Se um arquivo aprovado sumir
-  ou seu hash mudar, o build falha em vez de publicar mídia inesperada. As paletas 5–7 disponíveis
-  na prévia são amostras digitais dos quadros, não valores de impressão.
+  ou seu hash mudar, o build falha em vez de publicar mídia inesperada. As
+  paletas 5–7 são amostras digitais dos quadros, não valores de impressão.
 - **Substituição obrigatória:** aprovar e subir cada imagem ao Cloudinary. Usar os
   links versionados ou public IDs correspondentes e `getResponsiveImageUrls`;
   manter as variantes desktop/mobile da capa, o enquadramento de Sobre e a
@@ -80,12 +79,12 @@ Eles não são capturas do navegador nem dependem de URLs temporárias do Figma.
   `src/data/figmaPreview.ts` pelas referências do Cloudinary ligadas aos dados
   editoriais; atualizar os preloads e o inventário de CI. Remover os WebP
   temporários da pasta após validar essa troca.
-- **Gate de publicação:** confirmar que `dist` não tem exportações privadas
-  nem rotas dos rascunhos e rever Safari/iOS, foco, contraste e cortes com as
-  artes finais. Publicar cada rascunho ainda depende de aceite separado.
+- **Gate de publicação:** confirmar que `dist` tem apenas artes aprovadas e
+  as sete rotas catalogadas. Rever Safari/iOS, foco, contraste e enquadramento
+  após a troca pelas URLs definitivas.
 
-A seta móvel só aparece quando há outros projetos para expandir; a prévia
-recolhida mostra parte do quinto card. Não foi adicionado um botão equivalente
+A seta móvel permite expandir o catálogo de cinco para sete cases; o
+estado recolhido mostra parte do quinto card. Não foi adicionado um botão equivalente
 no desktop, onde os projetos da prévia já aparecem todos e a ação do símbolo
 no quadro estático ainda não está definida.
 
@@ -97,9 +96,9 @@ lint sem avisos, testes de módulo, TypeScript/build e Chromium no build de
 produção. Não faz deploy nem precisa de segredos ou acesso ao Cloudinary:
 nos testes de navegador, o CDN é substituído por uma imagem de teste local.
 
-`npm run test:dist` valida as rotas aprovadas (quatro cases e a home), canonical,
+`npm run test:dist` valida as rotas aprovadas (sete cases e a home), canonical,
 Open Graph, sitemap, robots e preloads, exige `noindex` no 404 e bloqueia
-arte extra no pacote mesmo em checkout sem provisórios: somente o inventário
+arte extra no pacote: somente o inventário
 público é permitido, e os arquivos estáticos, artes escolhidas e fontes têm
 hashes em `scripts/public-asset-manifest.json` e
 `src/data/publicPortfolioArt.json`, inclusive contra substituições com o mesmo nome. Atualize o inventário e os hashes somente ao aprovar novos ativos.

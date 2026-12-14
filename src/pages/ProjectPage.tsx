@@ -2,7 +2,7 @@ import { figmaProjectPreview } from "@/data/figmaPreview";
 import { ChevronDown } from "lucide-react";
 import { generatePath, useParams, Link } from "react-router-dom";
 
-import { portfolioProjects as projects } from "@/data/projects/previewProjects";
+import { projects } from "@/data/projects";
 import { SITE } from "@/data/site";
 import { PROJECT_ROUTE } from "@/routes";
 
@@ -80,7 +80,6 @@ export default function ProjectPage() {
         image={shareImage}
         url={new URL(generatePath(PROJECT_ROUTE, { id: project.id }), SITE.url).href}
         type="article"
-        noindex={project.draft}
         schema={projectSchema}
       />
       <section className="portfolio-frame portfolio-page-offset flex min-h-[calc(100svh-var(--portfolio-nav-height))] flex-col gap-2.5 pb-6 pt-2 text-primary md:gap-4 md:pb-12 md:pt-4">
@@ -90,7 +89,6 @@ export default function ProjectPage() {
           nextProject={nextProject}
         />
 
-        {project.draft && <p className="rounded-xl bg-foreground p-4 text-sm">Prévia editorial. Materiais provisórios, não publicados.</p>}
         <div className="grid items-stretch gap-2.5 md:gap-4 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]">
           {preview?.poster ? (
             <ResponsiveImage src={preview.poster} alt={altText} loading="eager" fetchPriority="high"
