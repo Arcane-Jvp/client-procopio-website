@@ -96,8 +96,12 @@ nos testes de navegador, o CDN é substituído por uma imagem de teste local.
 
 `npm run test:dist` valida as rotas aprovadas (quatro cases e a home), canonical,
 Open Graph, sitemap, robots e preloads, exige `noindex` no 404 e bloqueia
-imagens provisórias copiadas para o pacote, inclusive quando renomeadas.
-Limites comprimidos atuais: 112 KiB de JS e 12 KiB de CSS. Atualize os limites
+arte extra no pacote mesmo em checkout sem provisórios: somente o inventário
+público é permitido, e os arquivos estáticos e fontes aprovados têm hashes em
+`scripts/public-asset-manifest.json`, inclusive contra substituições com o
+mesmo nome. Atualize o inventário e os hashes somente ao aprovar novos ativos.
+O teste do Chromium confirma 200 nas URLs públicas limpas e 404 nas demais,
+sem fallback global de SPA na prévia de produção. Limites comprimidos atuais: 112 KiB de JS e 12 KiB de CSS. Atualize os limites
 ou a lista de rotas só com justificativa explícita na revisão.
 
 Para repetir localmente:

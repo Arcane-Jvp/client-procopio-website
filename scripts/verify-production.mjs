@@ -7,6 +7,7 @@ import { gzipSync } from "node:zlib";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
 const dist = resolve(process.argv[2] ?? join(root, "dist"));
+const approvedAssets = JSON.parse(await readFile(new URL("./public-asset-manifest.json", import.meta.url), "utf8"));
 const site = "https://procoopio.com.br";
 // Publishing another case requires an intentional change to this contract.
 const routes = ["1", "2", "3", "4"];
@@ -30,25 +31,34 @@ assert.deepEqual(fileNames.filter((p) => p.endsWith(".html")).sort(), [
   "404.html", ...pages.keys(),
 ].sort(), "HTML output must include only approved public routes and the 404 page");
 
-const previewFiles = await filesUnder(join(root, "src/assets/figma-preview"));
-const artFiles = previewFiles.filter((file) => /\.(?:webp|png|jpe?g|svg|gif|avif)$/iu.test(file));
-const previewHashes = new Set(await Promise.all(artFiles.map(async (file) => hash(await readFile(file)))));
+const expectedDocuments = new Set(["404.html", ...pages.keys(), "robots.txt", "sitemap.xml"]);
+const seenAssets = new Set();
 const budgets = { js: 112 * 1024, css: 12 * 1024 };
 const gzip = { js: 0, css: 0 };
 const records = new Map();
 for (const name of fileNames) {
-  assert.doesNotMatch(name, /(?:figma-preview|\.(?:map|fig|pdf)$)/iu, `Private or debug file: ${name}`);
+  const bundle = /^assets\/index-[\w-]+\.(js|css)$/u.exec(name)?.[1];
+  const font = /^assets\/(forma-djr-micro|obvia-medium)-[\w-]+\.otf$/u.exec(name)?.[1];
+  const assetHash = approvedAssets.static[name] ?? (font ? approvedAssets.fonts[font] : undefined);
+  assert.ok(expectedDocuments.has(name) || bundle || assetHash, `Unapproved build file: ${name}`);
+  const assetKey = font ?? bundle ?? name;
+  assert.ok(!seenAssets.has(assetKey), `Duplicate public asset slot: ${assetKey}`);
+  seenAssets.add(assetKey);
   const contents = await readFile(join(dist, name));
   assert.ok(contents.length, `Empty build output: ${name}`);
-  assert.ok(!previewHashes.has(hash(contents)), `Local artwork copied into build: ${name}`);
+  if (assetHash) assert.equal(hash(contents), assetHash, `Unexpected content for approved asset: ${name}`);
   if (/\.(?:html|js|css|xml)$/iu.test(name)) {
     const string = contents.toString("utf8");
     assert.doesNotMatch(string, /figma-preview\/|VITE_SHOW_PORTFOLIO_DRAFTS|\/projetos\/(?:5|6|7)(?=[/?#"'\s<`]|$)/iu,
       `Preview-only route or asset in ${name}`);
+    assert.doesNotMatch(string, /data:image\/(?:webp|avif|png|jpe?g|gif)[;,]/iu, `Unapproved inline raster asset in ${name}`);
     records.set(name, string);
   }
   if (name.endsWith(".js")) gzip.js += gzipSync(contents).length;
   if (name.endsWith(".css")) gzip.css += gzipSync(contents).length;
+}
+for (const name of [...Object.keys(approvedAssets.static), ...Object.keys(approvedAssets.fonts)]) {
+  assert.ok(seenAssets.has(name), `Missing approved asset: ${name}`);
 }
 for (const kind of ["js", "css"]) {
   assert.ok(gzip[kind] > 0 && gzip[kind] <= budgets[kind],
@@ -79,6 +89,13 @@ for (const [name, canonical] of pages) {
   assert.ok(!meta(html, "robots").some((v) => /noindex/iu.test(v)), `Public route noindexed: ${name}`);
   const preloads = links.filter((tag) => readField(tag, "rel") === "preload" && readField(tag, "as") === "image");
   assert.equal(preloads.length, name === "projetos/2.html" ? 0 : 1, `Responsive image preload: ${name}`);
+  if (preloads.length && name !== "index.html") {
+    const scripts = [...html.matchAll(/<script\b[^>]*type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/giu)];
+    assert.equal(scripts.length, 1, `Missing project JSON-LD in ${name}`);
+    const { image } = JSON.parse(scripts[0][1]);
+    assert.match(image, /^https:\/\//u, `Non-absolute JSON-LD image in ${name}`);
+    assert.equal(image, meta(html, "og:image", "property")[0], `Inconsistent project image in ${name}`);
+  }
   for (const tag of preloads) {
     assert.match(readField(tag, "imagesrcset") ?? "", /\/media\/.*\s\d+w/u);
     assert.ok(readField(tag, "imagesizes"), `Missing preload sizes for ${name}`);
@@ -93,4 +110,4 @@ assert.equal(locations.filter((u) => u === `${site}/`).length, 1);
 assert.deepEqual(locations.filter((u) => u.includes("/projetos/")).sort(), routes.map((id) => `${site}/projetos/${id}`));
 const robots = await readFile(join(dist, "robots.txt"), "utf8");
 assert.ok(robots.split(/\r?\n/u).some((line) => line === `Sitemap: ${site}/sitemap.xml`));
-console.log(`Public build OK: ${pages.size} indexable pages, 404 excluded from index, ${artFiles.length} local assets excluded; gzip JS ${gzip.js} B, CSS ${gzip.css} B.`);
+console.log(`Public build OK: ${pages.size} indexable pages, 404 excluded from index, only approved assets; gzip JS ${gzip.js} B, CSS ${gzip.css} B.`);

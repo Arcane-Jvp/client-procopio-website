@@ -52,12 +52,16 @@ export default function ProjectPage() {
       ? projects[currentIndex + 1]
       : projects[0];
 
+  const shareImage = typeof project.src === "string"
+    ? new URL(project.src, SITE.url).href
+    : undefined;
+
   const projectSchema = {
     "@context": "https://schema.org",
     "@type": "CreativeWork",
     "name": project.title,
     "description": project.description,
-    "image": typeof project.src === "string" ? project.src : undefined,
+    "image": shareImage,
     "author": {
       "@type": "Person",
       "name": "Procópio"
@@ -72,7 +76,7 @@ export default function ProjectPage() {
           project.description ||
           `Projeto ${project.title} desenvolvido por Procópio.`
         }
-        image={typeof project.src === "string" ? project.src : undefined}
+        image={shareImage}
         url={new URL(generatePath(PROJECT_ROUTE, { id: project.id }), SITE.url).href}
         type="article"
         noindex={project.draft}

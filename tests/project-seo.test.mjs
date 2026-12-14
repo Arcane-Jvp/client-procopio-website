@@ -15,7 +15,7 @@ test("project canonical and share URLs match the public project route", async (t
     const sitemap = await readFile(new URL("../public/sitemap.xml", import.meta.url), "utf8");
     assert.ok(projects.length > 0, "Expected published projects");
 
-    for (const { id } of projects) {
+    for (const { id, src } of projects) {
       await t.test(`/projetos/${id}`, () => {
         const path = `/projetos/${id}`;
         const expected = `https://procoopio.com.br${path}`;
@@ -34,6 +34,15 @@ test("project canonical and share URLs match the public project route", async (t
           openGraph: expected,
           twitter: expected,
         });
+        const jsonLd = html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/u);
+        assert.ok(jsonLd, "Expected CreativeWork JSON-LD");
+        const schema = JSON.parse(jsonLd[1]);
+        const image = typeof src === "string" ? new URL(src, expected).href : undefined;
+        assert.equal(schema.image, image);
+        if (image) {
+          assert.equal(html.match(/<meta property="og:image" content="([^"]+)"/u)?.[1], image);
+          assert.equal(html.match(/<meta name="twitter:image" content="([^"]+)"/u)?.[1], image);
+        }
       });
     }
   } finally {
