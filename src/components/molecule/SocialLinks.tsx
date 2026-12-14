@@ -29,7 +29,7 @@ export default function SocialLinks({
               rel={link.rel}
               aria-label={link.label}
               className={cx(
-                "flex items-center justify-center rounded-sm text-accent-muted hover:opacity-80 focus:outline-none focus:ring-2 focus:ring-accent-muted",
+                "flex items-center justify-center rounded-sm text-on-accent hover:bg-on-accent/10 focus-visible:outline-2 focus-visible:outline-offset-[-2px]",
                 linkClassName,
               )}
             >

@@ -1,49 +1,21 @@
-import React, { useCallback, useEffect, useMemo, useState } from "react";
+import { useMemo, useState, useEffect, type ReactNode } from "react";
 import { ThemeContext } from "./theme-core";
-import type { Theme } from "./theme-core";
-import themeModule from "../theme";
+import theme from "../theme";
 
-export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({
-  children,
-}) => {
-  const initial = themeModule.getTheme();
-  const [stored, setStored] = useState<Theme | null>(initial.stored);
-  const [effective, setEffective] = useState<"light" | "dark">(
-    initial.effective,
-  );
+export default function ThemeProvider({ children }: { children: ReactNode }) {
+  const [snapshot, setSnapshot] = useState(theme.getTheme);
 
   useEffect(() => {
-    const unsub = themeModule.subscribe((eff) => {
-      setStored(themeModule.getTheme().stored);
-      setEffective(eff);
-    });
-    return () => {
-      try {
-        unsub();
-      } catch {
-        // ignore
-      }
-    };
+    const unsubscribe = theme.subscribe(setSnapshot);
+    setSnapshot(theme.getTheme());
+    return unsubscribe;
   }, []);
 
-  const setTheme = useCallback((t: Theme) => {
-    themeModule.setTheme(t);
-    setStored(t === "system" ? null : t);
-  }, []);
+  const value = useMemo(() => ({
+    ...snapshot,
+    setTheme: theme.setTheme,
+    toggle: () => theme.setTheme(theme.getTheme().effective === "dark" ? "light" : "dark"),
+  }), [snapshot]);
 
-  const toggle = useCallback(
-    () => setTheme(effective === "dark" ? "light" : "dark"),
-    [effective, setTheme],
-  );
-
-  const value = useMemo(
-    () => ({ stored, effective, setTheme, toggle }),
-    [stored, effective, setTheme, toggle],
-  );
-
-  return (
-    <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>
-  );
-};
-
-export default ThemeProvider;
+  return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;
+}

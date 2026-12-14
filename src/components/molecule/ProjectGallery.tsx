@@ -1,56 +1,35 @@
-import { type ReactNode } from "react";
-import CachedImage from "@/components/atom/OtimizedImage";
+import ResponsiveImage from "@/components/atom/ResponsiveImage";
+import type { GalleryItem as GalleryEntry } from "@/data/projects/projectsData";
 
-interface GalleryImage {
-    title: string;
-    image: {
-        src: string;
-        srcSet?: string;
-        placeholderSrc?: string;
-        sizes?: string;
-    };
-    layout?: {
-        splitWithNext?: boolean;
-        padding?: string;
-        height?: string;
-    };
-}
-
-interface ProjectGalleryProps {
-    galleryImages: GalleryImage[];
-    altText: string;
-}
-
-export default function ProjectGallery({ galleryImages, altText }: ProjectGalleryProps) {
-    const renderGalleryItems = (): ReactNode[] => {
-        const result: ReactNode[] = [];
-        let i = 0;
-        while (i < galleryImages.length) {
-            const image = galleryImages[i];
-            if (image.layout?.splitWithNext && i + 1 < galleryImages.length) {
-                const nextImage = galleryImages[i + 1];
-                result.push(
-                    <div key={`gallery-pair-${i}`} className="md:col-span-1 space-y-4">
-                        <GalleryItem image={image} altText={altText} index={i} />
-                        <GalleryItem image={nextImage} altText={altText} index={i + 1} />
-                    </div>
-                );
-                i += 2;
-            } else {
-                result.push(
-                    <GalleryItem key={`gallery-item-${i}`} image={image} altText={altText} index={i} />
-                );
-                i++;
-            }
-        }
-        return result;
-    };
-
-    return <>{renderGalleryItems()}</>;
+export default function ProjectGallery({
+  galleryImages,
+  altText,
+}: {
+  galleryImages: GalleryEntry[];
+  altText: string;
+}) {
+  const items = [];
+  for (let index = 0; index < galleryImages.length; index++) {
+    const image = galleryImages[index];
+    const item = <GalleryItem key={image.title} image={image} altText={altText} index={index} />;
+    const next = galleryImages[index + 1];
+    if (image.layout?.splitWithNext && next) {
+      items.push(
+        <div key={image.title} className="md:col-span-1 space-y-4">
+          {item}
+          <GalleryItem image={next} altText={altText} index={index + 1} />
+        </div>,
+      );
+      index++;
+    } else {
+      items.push(item);
+    }
+  }
+  return <>{items}</>;
 }
 
 interface GalleryItemProps {
-    image: GalleryImage;
+    image: GalleryEntry;
     altText: string;
     index: number;
 }
@@ -76,11 +55,8 @@ function GalleryItem({ image, altText, index }: GalleryItemProps) {
                         : undefined
                 }
             >
-                <CachedImage
-                    src={image.image.src}
-                    srcSet={image.image.srcSet}
-                    placeholderSrc={image.image.placeholderSrc}
-                    sizes={image.image.sizes}
+                <ResponsiveImage
+                    {...image.image}
                     alt={`${altText} - ${image.title}`}
                     objectFit="contain"
                     containerClassName={`lg:max-w-180 ${image.layout?.height === 'half' ? 'h-48' : ''}`}

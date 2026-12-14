@@ -1,46 +1,38 @@
 import type { ResponsiveImageUrls } from "@/utils/cloudinary";
 import { getResponsiveImageUrls } from "@/utils/cloudinary";
 
-type ImageSize = "small" | "large";
-type GalleryLayout = {
-  height?: "full" | "half";
-  splitWithNext?: boolean;
-  padding?: string;
-};
-type GalleryItem = {
+import { POSTER_SIZES, PROCESS_SIZES } from "@/utils/portfolioImageSizes";
+
+export type GalleryItem = {
   title: string;
   image: ResponsiveImageUrls;
-  layout?: GalleryLayout;
+  layout?: {
+    height?: "full" | "half";
+    splitWithNext?: boolean;
+    padding?: string;
+  };
 };
 
-const buildImage = (publicId: string, size: ImageSize) =>
-  getResponsiveImageUrls({ publicId, size });
+const poster = (publicId: string) =>
+  getResponsiveImageUrls({ publicId, fallbackWidth: 1920, sizes: POSTER_SIZES });
 
 const buildGalleryItem = (
-  title: string,
-  publicId: string,
-  size: ImageSize = "large",
-  layout?: GalleryLayout
+  title: string, publicId: string, layout?: GalleryItem["layout"],
 ): GalleryItem => ({
   title,
-  image: buildImage(publicId, size),
-  ...(layout ? { layout } : {}),
+  image: getResponsiveImageUrls({ publicId, fallbackWidth: 640, sizes: PROCESS_SIZES }),
+  ...(layout && { layout }),
 });
 
-// Main image URLs
-export const babyDriverPosterImage = buildImage(
-  "Final_Poster_Retrato_cuoljq.png",
-  "large"
-);
-
-export const porschePosterImage = buildImage("Final_Porsche_usvyhi.png", "large");
-
-export const hazardPosterImage = buildImage("Hazard-t5_emyzhb.png", "large");
-
-export const commentLogoMP = buildImage(
-  "IMG_20250830_164119-1x1_fdfxbz.jpg",
-  "small"
-);
+export const babyDriverPosterImage = poster("Final_Poster_Retrato_cuoljq.png");
+export const porschePosterImage = poster("Final_Porsche_usvyhi.png");
+export const hazardPosterImage = poster("Hazard-t5_emyzhb.png");
+export const commentLogoMP = getResponsiveImageUrls({
+  publicId: "IMG_20250830_164119-1x1_fdfxbz.jpg",
+  fallbackWidth: 96,
+  kind: "avatar",
+  sizes: "(width < 48rem) 40px, 48px",
+});
 
 // Gallery images definitions
 const babyDriverGallery: GalleryItem[] = [
@@ -52,11 +44,11 @@ const babyDriverGallery: GalleryItem[] = [
 const porscheGallery: GalleryItem[] = [
   buildGalleryItem("Fundo", "Fundo_Porsche_wjwsig.png"),
   buildGalleryItem("Conteúdo textual", "Texto_Porsche_yg5ijc.png"),
-  buildGalleryItem("Foto sem edição", "Porche_snbcjv.png", "large", {
+  buildGalleryItem("Foto sem edição", "Porche_snbcjv.png", {
     splitWithNext: true,
     height: "half",
   }),
-  buildGalleryItem("Foto editada", "Edit_Porsche_h02aj8.png", "large", {
+  buildGalleryItem("Foto editada", "Edit_Porsche_h02aj8.png", {
     height: "half",
     padding: "1rem",
   }),

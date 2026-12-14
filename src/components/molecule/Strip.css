@@ -30,8 +30,8 @@
   }
 }
 
-.strip-viewport:focus {
-  outline: none;
+.strip-paused {
+  animation-play-state: paused;
 }
 
 @media (prefers-reduced-motion: reduce) {

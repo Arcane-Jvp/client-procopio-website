@@ -55,11 +55,11 @@ export default function ProjectDescription({
   if (!title && blocks.length === 0) return null;
 
   return (
-    <div className="bg-foreground rounded-xl p-4 xl:p-6 space-y-3">
+    <div className="bg-foreground rounded-md md:rounded-xl p-3 md:p-4 xl:p-6 space-y-1.5 md:space-y-3">
       {title && (
-        <h2 id="about-heading" className="font-title text-2xl xl:text-3xl">
+        <h1 className="font-title text-xl md:text-2xl xl:text-3xl">
           {title}
-        </h2>
+        </h1>
       )}
 
       {blocks.map((b, i) => {
@@ -67,7 +67,7 @@ export default function ProjectDescription({
           return (
             <p
               key={`p-${i}`}
-              className="text-lg xl:text-xl font-light mb-4 last:mb-0"
+              className="text-base leading-snug md:text-lg xl:text-xl last:mb-0"
             >
               {b.text}
             </p>
@@ -75,14 +75,14 @@ export default function ProjectDescription({
         }
 
         return (
-          <div key={`l-${i}`} className="mb-4">
+          <div key={`l-${i}`} className="space-y-1.5 md:space-y-3">
             {b.heading && (
-              <p className="text-lg xl:text-xl font-light mb-4">{b.heading}</p>
+              <p className="text-base leading-snug md:text-lg xl:text-xl">{b.heading}</p>
             )}
             {b.items.length > 0 && (
               <ul className="list-disc ml-6 space-y-1">
                 {b.items.map((item, idx) => (
-                  <li key={idx} className="text-lg xl:text-xl font-light">
+                  <li key={idx} className="text-base leading-snug md:text-lg xl:text-xl">
                     {item}
                   </li>
                 ))}

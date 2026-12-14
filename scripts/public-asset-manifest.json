@@ -1,0 +1,15 @@
+{
+  "static": {
+    "favicon.ico": "2551405d3daeec44d4b3718a35ed9623792e5dc8f1c83c8aefc2be30085b7dc8",
+    "favicon.png": "ecf7e139be4b2679db550048dc1aef2c279305e3935e224c3a1aba3736784b65",
+    "favicon.svg": "f57b57e613ad3e45549c57b92e37adf1baaf3bf3a2663735180b48027bba69ea",
+    "og-image.png": "b1d0409971d1f251fd2e350e5dd5beb9091bd1c487a50f0310b2809d591767e2",
+    "icons/gmail.svg": "c95cd7a0266d3e3cc298096ab811183b68a4f8245266de766811f3efe67b995d",
+    "icons/instagram.svg": "0e64bb898849d73b5de910ccc2d87afdae165e17d5cc7302864268cc6cf051f8",
+    "icons/linkedin.svg": "b9851d3c45804b3e44276e8961bdbdcf38df00bdf7beee95e4de62080e33f922"
+  },
+  "fonts": {
+    "forma-djr-micro": "4d7e972db8c9b3dd23cdde72291b477dfcc7bb40d4648a12952bbba2b34ec83c",
+    "obvia-medium": "10f2bc919a4dc2cd01853c472be60f79b37dee1699cd25b7cdf43d08740866f4"
+  }
+}

@@ -60,4 +60,28 @@
     <priority>0.7</priority>
   </url>
 
+  <!-- Projeto 5: Cardápio TFI -->
+  <url>
+    <loc>https://procoopio.com.br/projetos/5</loc>
+    <lastmod>2026-12-14</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+
+  <!-- Projeto 6: Convite Duda -->
+  <url>
+    <loc>https://procoopio.com.br/projetos/6</loc>
+    <lastmod>2026-12-14</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+
+  <!-- Projeto 7: Time Move Slow -->
+  <url>
+    <loc>https://procoopio.com.br/projetos/7</loc>
+    <lastmod>2026-12-14</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+
 </urlset>

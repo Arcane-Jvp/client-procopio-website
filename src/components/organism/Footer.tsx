@@ -28,7 +28,7 @@ function FooterIntro() {
       <p className="font-title text-lg md:hidden">Entre em contato</p>
 
       <nav aria-label="Redes sociais" className="max-md:-mt-1 md:pt-2">
-        <SocialLinks listClassName="flex items-center justify-center gap-8 md:gap-4.5 md:justify-start" />
+        <SocialLinks listClassName="flex items-center justify-center gap-2 md:gap-2 md:justify-start" linkClassName="min-h-11 min-w-11" />
       </nav>
     </div>
   );
@@ -44,7 +44,7 @@ function FooterContact() {
       </p>
       <a
         href={`mailto:${SITE.email}`}
-        className="font-title text-2xl sm:text-[32px] hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-accent-muted rounded"
+        className="font-title text-2xl lg:text-[32px] break-words hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 rounded"
       >
         {SITE.email}
       </a>
@@ -53,18 +53,16 @@ function FooterContact() {
 }
 
 export default function Footer() {
-  // TODO: Melhorar responsividade aumentando o tamanho do grid
-
   return (
     <footer
       id="contato"
       role="contentinfo"
       aria-label="Rodapé"
-      className="bg-accent grid grid-cols-6 py-[11vw] md:py-20 overflow-y-hidden relative"
+      className="bg-accent grid grid-cols-6 py-5 md:py-20 overflow-y-hidden relative"
     >
       <FooterBackgroundLogo />
 
-      <div className="z-2 col-span-6 flex h-full flex-col items-center justify-center px-6 text-white mwdt footer md:grid md:grid-cols-6">
+      <div className="z-2 col-span-6 flex h-full flex-col items-center justify-center text-white portfolio-frame md:grid md:grid-cols-6 md:gap-x-6">
         <FooterIntro />
         <FooterContact />
       </div>

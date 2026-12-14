@@ -24,3 +24,6 @@ dist-ssr
 *.sw?
 .github/copilot-instructions.md
 AGENTS.md
+# Local browser test reports
+playwright-report/
+test-results/

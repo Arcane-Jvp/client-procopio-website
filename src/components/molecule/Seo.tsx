@@ -1,4 +1,4 @@
-﻿import { SITE } from "@/data/site";
+import { SITE } from "@/data/site";
 
 interface SEOProps {
   title?: string;
@@ -8,6 +8,7 @@ interface SEOProps {
   url?: string;
   type?: string;
   schema?: Record<string, unknown>;
+  noindex?: boolean;
 }
 
 const SEO = ({
@@ -18,33 +19,38 @@ const SEO = ({
   url = SITE.url,
   type = "website",
   schema,
+  noindex = false,
 }: SEOProps) => {
   const fullTitle = title.includes(SITE.name)
     ? title
     : `${title} | ${SITE.name}`;
+
+  const canonicalUrl = new URL(url, SITE.url).href;
+  const shareImage = new URL(image, SITE.url).href;
 
   return (
     <>
       <title>{fullTitle}</title>
       <meta name="description" content={description} />
       <meta name="keywords" content={keywords} />
+      {noindex && <meta name="robots" content="noindex, nofollow" />}
 
       {/* Open Graph / Facebook */}
       <meta property="og:type" content={type} />
-      <meta property="og:url" content={url} />
+      <meta property="og:url" content={canonicalUrl} />
       <meta property="og:title" content={fullTitle} />
       <meta property="og:description" content={description} />
-      <meta property="og:image" content={image} />
+      <meta property="og:image" content={shareImage} />
 
       {/* Twitter */}
-      <meta property="twitter:card" content="summary_large_image" />
-      <meta property="twitter:url" content={url} />
-      <meta property="twitter:title" content={fullTitle} />
-      <meta property="twitter:description" content={description} />
-      <meta property="twitter:image" content={image} />
+      <meta name="twitter:card" content="summary_large_image" />
+      <meta name="twitter:url" content={canonicalUrl} />
+      <meta name="twitter:title" content={fullTitle} />
+      <meta name="twitter:description" content={description} />
+      <meta name="twitter:image" content={shareImage} />
 
       {/* Canonical Link */}
-      <link rel="canonical" href={url} />
+      <link rel="canonical" href={canonicalUrl} />
 
       {/* JSON-LD Structured Data */}
       {schema && (

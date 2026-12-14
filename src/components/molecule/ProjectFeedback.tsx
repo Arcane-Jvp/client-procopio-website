@@ -1,6 +1,6 @@
 import type { FC } from "react";
 import type { ProjectItem } from "@/data/projects";
-import CachedImage from "@/components/atom/OtimizedImage";
+import ResponsiveImage from "@/components/atom/ResponsiveImage";
 
 type Comment = NonNullable<NonNullable<ProjectItem["content"]>["comments"]>[number];
 
@@ -16,10 +16,10 @@ const ProjectFeedback: FC<Props> = ({ comments = [], headingId = "feedback-headi
 
     return (
         <section
-            className="bg-foreground rounded-xl p-4 xl:p-6 space-y-3"
+            className="bg-foreground rounded-md md:rounded-xl p-3 md:p-4 xl:p-6 space-y-3"
             aria-labelledby={headingId}
         >
-            <h2 id={headingId} className="font-title text-2xl xl:text-3xl">
+            <h2 id={headingId} className="font-title text-lg md:text-2xl xl:text-3xl">
                 Feedback do cliente
             </h2>
             <ul role="list" className="space-y-4">
@@ -28,11 +28,11 @@ const ProjectFeedback: FC<Props> = ({ comments = [], headingId = "feedback-headi
                     return (
                         <li
                             key={key}
-                            className="flex items-start space-x-3 space-y-4 flex-col"
+                            className="flex flex-col items-start gap-3"
                         >
                             <div className="flex space-x-4">
-                                <div className="rounded-full overflow-hidden shrink-0 w-12 h-12">
-                                    <CachedImage
+                                <div className="rounded-full overflow-hidden shrink-0 size-10 md:size-12">
+                                    <ResponsiveImage
                                         src={comment.photo.src}
                                         srcSet={comment.photo.srcSet}
                                         placeholderSrc={comment.photo.placeholderSrc}
@@ -44,7 +44,7 @@ const ProjectFeedback: FC<Props> = ({ comments = [], headingId = "feedback-headi
                                 </div>
                                 <div className="flex-1">
                                     <p className="text-primary text-lg">{comment.name}</p>
-                                    <p className="text-base text-primary/30">{comment.date}</p>
+                                    <p className="text-sm text-primary/75">{comment.date}</p>
                                 </div>
                             </div>
                             <div className="flex-1">
@@ -59,7 +59,7 @@ const ProjectFeedback: FC<Props> = ({ comments = [], headingId = "feedback-headi
                                         >
                                             <polygon points="15,0 7.5,12 22.5,12" fill="currentColor" />
                                         </svg>
-                                        <p className="mt-2 text-primary py-2 px-3 sm:py-3 sm:px-5 text-lg">{comment.comment}</p>
+                                        <p className="mt-2 text-primary py-2 px-3 sm:py-3 sm:px-5 text-base leading-snug md:text-lg">{comment.comment}</p>
                                     </div>
                                 </div>
                             </div>

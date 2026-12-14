@@ -1,42 +1,80 @@
 import { useEffect } from "react";
 import { useLocation } from "react-router-dom";
 
-/**
- * HashNavigator component
- * Handles hash navigation (#sobre, #projetos, #contato)
- * Scrolls to the corresponding section when hash changes
- */
+const ADJUSTMENT_WINDOW_MS = 1600;
+const SCROLL_KEYS = new Set(["ArrowDown", "ArrowUp", "PageDown", "PageUp", "Home", "End", "Tab", " "]);
+
 export default function HashNavigator() {
-  const location = useLocation();
+  const { hash, key, pathname } = useLocation();
 
   useEffect(() => {
-    const hash = location.hash.slice(1); // remove #
-
     if (!hash) {
-      // No hash, scroll to top
-      window.scrollTo(0, 0);
+      window.scrollTo({ top: 0, behavior: "instant" });
       return;
     }
 
-    // Small delay to ensure layout is ready
-    const scrollToElement = () => {
-      const el = document.getElementById(hash);
-      if (!el) return;
+    let id: string;
+    try {
+      id = decodeURIComponent(hash.slice(1));
+    } catch {
+      return;
+    }
 
-      const navbarOffset = 64; // navbar height
-      const top =
-        el.getBoundingClientRect().top + window.scrollY - navbarOffset;
-      window.scrollTo(0, top);
+    const target = document.getElementById(id);
+    if (!target) return;
+    const fixedNav = document.querySelector("[data-fixed-navbar]");
+    const top = () => {
+      const offset = fixedNav?.getBoundingClientRect().height ?? 0;
+      const documentTop = target.getBoundingClientRect().top + window.scrollY;
+      const max = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+      return Math.min(max, Math.max(0, documentTop - offset));
     };
 
-    // Try immediately
-    scrollToElement();
+    const originalTabIndex = target.getAttribute("tabindex");
+    if (originalTabIndex === null) target.setAttribute("tabindex", "-1");
+    target.focus({ preventScroll: true });
+    window.scrollTo({ top: top(), behavior: "instant" });
 
-    // Also try after layout is settled (shorter delay)
-    const timeoutId = window.setTimeout(scrollToElement, 50);
+    let frame = 0;
+    let stopped = false;
+    const correct = () => {
+      if (stopped) return;
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => {
+        const expected = top();
+        if (Math.abs(window.scrollY - expected) > 1) {
+          window.scrollTo({ top: expected, behavior: "instant" });
+        }
+      });
+    };
 
-    return () => window.clearTimeout(timeoutId);
-  }, [location.hash]);
+    const observer = new ResizeObserver(correct);
+    observer.observe(document.body);
+    if (fixedNav) observer.observe(fixedNav);
+    const stop = () => {
+      stopped = true;
+      observer.disconnect();
+      cancelAnimationFrame(frame);
+      window.clearTimeout(timeout);
+      window.removeEventListener("wheel", stop);
+      window.removeEventListener("touchstart", stop);
+      window.removeEventListener("pointerdown", stop);
+      window.removeEventListener("keydown", stopOnScrollKey);
+    };
+    const stopOnScrollKey = (event: KeyboardEvent) => {
+      if (SCROLL_KEYS.has(event.key)) stop();
+    };
+    const timeout = window.setTimeout(stop, ADJUSTMENT_WINDOW_MS);
+    window.addEventListener("wheel", stop, { passive: true });
+    window.addEventListener("touchstart", stop, { passive: true });
+    window.addEventListener("pointerdown", stop, { passive: true });
+    window.addEventListener("keydown", stopOnScrollKey);
+
+    return () => {
+      stop();
+      if (originalTabIndex === null) target.removeAttribute("tabindex");
+    };
+  }, [hash, key, pathname]);
 
   return null;
 }

@@ -1,74 +1,67 @@
+import { figmaPreview } from "@/data/figmaPreview";
 import { getResponsiveImageUrls } from "@/utils/cloudinary";
-import CachedImage from "@/components/atom/OtimizedImage";
+import ResponsiveImage from "@/components/atom/ResponsiveImage";
+import "./About.css";
 
-const profileImage = getResponsiveImageUrls(
-  {
-    publicId: "Copio_kphmvi.jpg",
-    size: "medium",
-    transformations: {
-      c: "crop",
-      x: "0",
-      y: "75",
-      w: "800",
-      h: "500",
-    },
-  },
-  "(max-width: 768px) 100vw, 25vw",
-);
+// Temporary portrait from the existing portfolio; replace with the approved 1.8 portrait.
+const profileImage = getResponsiveImageUrls({
+  publicId: "Copio_kphmvi.jpg",
+  fallbackWidth: 800,
+  crop: { x: 0, y: 75, w: 800, h: 500 },
+  sizes: "(width < 48rem) 90vw, min(25vw, 31rem)",
+});
 
-const notebookImage = getResponsiveImageUrls(
-  {
-    publicId: "Card_xwv1hp.png",
-    size: "medium",
-  },
-  "(max-width: 1024px) 100vw, 50vw",
-);
+const notebookImage = getResponsiveImageUrls({
+  publicId: "Card_xwv1hp.png",
+  fallbackWidth: 1024,
+  sizes: "(width < 48rem) 90vw, min(46vw, 57rem)",
+});
 
-const stickerImage = getResponsiveImageUrls(
-  {
-    publicId: "Card_adesivo_uqegwn.png",
-    size: "medium",
-  },
-  "(max-width: 1024px) 100vw, 33vw",
-);
+const stickerImage = getResponsiveImageUrls({
+  publicId: "Card_adesivo_uqegwn.png",
+  fallbackWidth: 640,
+  sizes: "(width < 48rem) 90vw, min(32vw, 40rem)",
+});
 
 export default function About() {
+  const portrait = figmaPreview("about-portrait");
+  const notebook = figmaPreview("about-services");
+  const stickers = figmaPreview("about-stickers");
   return (
     <section
       id="sobre"
       aria-labelledby="about-heading"
-      className="text-primary max-w-400 px-5 mwdt mt-10 space-y-4"
+      className="portfolio-frame portfolio-about text-primary"
     >
-      <div className="flex max-md:items-center max-md:justify-center flex-col md:grid grid-cols-9 gap-4">
-        <div className="w-full bg-foreground rounded-xl p-4 sm:p-6 space-y-3 col-span-6">
-          <h2 id="about-heading" className="font-title text-2xl sm:text-3xl">
+      <div className="portfolio-about__row portfolio-about__row--bio">
+        <div className="portfolio-about__card">
+          <h2 id="about-heading" className="portfolio-about__heading">
             Quem sou?
           </h2>
-          <p className="text-lg sm:text-xl font-light">
-            Olá, sou Procópio, tenho 20 anos e estou em desenvolvimento como
-            designer. Atualmente curso o 4° semestre do bacharelado em Design,
-            onde venho criando projetos autorais e buscando oportunidades em
-            freelances. No momento, meu foco é ampliar meu portfólio e
-            conquistar uma vaga de estágio em um estúdio de design, para evoluir
-            profissionalmente e viabilizar meus estudos. Como designer, meu
-            objetivo é desenvolver projetos que transmitam de forma clara e
-            criativa a mensagem dos meus clientes para o público-alvo.
+          <p className="portfolio-about__copy">
+            Olá, sou o João, mais conhecido como Procópio. Sou estudante,
+            designer, criativo e fotógrafo nas horas livres. Atualmente, curso
+            o bacharelado em Design, desenvolvendo projetos autorais e trabalhos
+            freelancer. Meu foco é expandir meu portfólio e continuar crescendo
+            profissionalmente a cada novo desafio. Como designer, meu maior
+            objetivo é transformar as ideias dos meus clientes em projetos que
+            comuniquem sua mensagem de forma clara, criativa e eficiente.
           </p>
         </div>
-        <figure className="w-full h-full overflow-hidden rounded-xl col-span-3">
-          <CachedImage
-            {...profileImage}
-            alt="Retrato de Procópio sorrindo"
+        <figure className="portfolio-about__image portfolio-about__portrait" data-figma-portrait={portrait ? "" : undefined}>
+          <ResponsiveImage
+            {...(portrait ? { src: portrait } : profileImage)}
+            alt="Retrato de Procópio"
             containerClassName="w-full h-full"
           />
           <figcaption className="sr-only">Foto de Procópio</figcaption>
         </figure>
       </div>
 
-      <div className="flex max-lg:items-center max-lg:justify-center flex-col-reverse lg:grid grid-cols-8 gap-4">
-        <figure className="w-full h-full overflow-hidden rounded-xl col-span-4">
-          <CachedImage
-            {...notebookImage}
+      <div className="portfolio-about__row portfolio-about__row--services">
+        <figure className="portfolio-about__image">
+          <ResponsiveImage
+            {...(notebook ? { src: notebook } : notebookImage)}
             alt="Exemplo de projeto do portfólio"
             containerClassName="w-full h-full"
           />
@@ -77,41 +70,30 @@ export default function About() {
           </figcaption>
         </figure>
 
-        <div className="w-full bg-foreground rounded-xl p-4 sm:p-6 space-y-3 sm:space-y-6 col-span-4">
-          <h2 className="font-title text-2xl sm:text-3xl">
-            Quais serviços eu posso oferecer?
-          </h2>
-
-          <dl className="grid grid-cols-1 sm:grid-cols-10 gap-3 sm:gap-2">
-            <dt className="font-title text-xl sm:text-2xl col-span-3 text-start w-full">
-              Design gráfico:
-            </dt>
-            <dd className="text-lg sm:text-xl col-span-7">
-              Planejamento, desenvolvimento e execução de estratégias para aumentar a produtividade em redes sociais, incluindo a criação de posts.
-            </dd>
-
-            <dt className="font-title text-xl sm:text-2xl col-span-3 text-start w-full">
-              Social mídia:
-            </dt>
-            <dd className="text-lg sm:text-xl col-span-7">
-              Desenvolvimento de peças gráficas com foco em transmitir a mensagem do cliente da forma mais clara e eficaz possível.
-            </dd>
-
-            <dt className="font-title text-xl sm:text-2xl col-span-3 text-start w-full">
-              UX Design:
-            </dt>
-            <dd className="text-lg sm:text-xl col-span-7">
-              Planejamento e criação de protótipos para sites e aplicativos, com foco em aproximar marcas e público.
-            </dd>
+        <div className="portfolio-about__card">
+          <h2 className="portfolio-about__heading">Quais serviços ofereço?</h2>
+          <dl className="portfolio-about__services">
+            <div>
+              <dt>Identidade Visual:</dt>
+              <dd>Desenvolvimento de logotipos, identidades visuais e manuais de marca com o objetivo de fortalecer a presença da marca.</dd>
+            </div>
+            <div>
+              <dt>Design Gráfico:</dt>
+              <dd>Criação de cartazes, folders, banners e materiais promocionais que comunicam ideias de forma objetiva e clara.</dd>
+            </div>
+            <div>
+              <dt>UI &amp; Web Design:</dt>
+              <dd>Projeto interfaces para sites e aplicativos, unindo estética, funcionalidade e uma boa experiência de navegação.</dd>
+            </div>
           </dl>
         </div>
       </div>
 
-      <div className="flex max-lg:items-center max-lg:justify-center flex-col lg:grid grid-cols-10 gap-4">
-        <div className="w-full bg-foreground rounded-xl p-4 sm:p-6 space-y-4 col-span-6">
-          <h2 className="font-title text-2xl sm:text-3xl">Formações</h2>
+      <div className="portfolio-about__row portfolio-about__row--education">
+        <div className="portfolio-about__card portfolio-about__education">
+          <h2 className="portfolio-about__heading">Formações</h2>
 
-          <div className="flex items-center justify-between w-full text-lg sm:text-xl max-md:flex-col">
+          <div className="portfolio-about__school">
             <span className="max-md:self-start">
               ETEC MCM Técnico de T.I para internet:
             </span>
@@ -124,7 +106,7 @@ export default function About() {
             </time>
           </div>
 
-          <div className="flex items-center justify-between w-full text-lg sm:text-xl max-md:flex-col">
+          <div className="portfolio-about__school">
             <span className="max-md:self-start">
               FIAM FAAM Bacharelado em Design:
             </span>
@@ -138,9 +120,9 @@ export default function About() {
           </div>
         </div>
 
-        <figure className="w-full h-full overflow-hidden rounded-xl col-span-4 bg-foreground">
-          <CachedImage
-            {...stickerImage}
+        <figure className="portfolio-about__image bg-foreground">
+          <ResponsiveImage
+            {...(stickers ? { src: stickers } : stickerImage)}
             alt="Amostra de adesivos e artes"
             containerClassName="w-full h-full"
           />

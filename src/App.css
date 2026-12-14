@@ -3,12 +3,6 @@ section {
   contain: layout style paint;
 }
 
-/* Optimized link hover state - use transform for smooth animation */
-a {
-  backface-visibility: hidden;
-  perspective: 1000px;
-}
-
 /* Reduce motion for users with accessibility preferences */
 @media (prefers-reduced-motion: reduce) {
   html {

@@ -13,34 +13,34 @@ export default function ProjectHeader({
   nextProject?: ProjectRef | null;
 }) {
   return (
-    <div className="rounded-xl bg-foreground p-3 flex items-center justify-between">
-      <div className="flex items-center space-x-3">
+    <div className="rounded-md bg-foreground grid grid-cols-[5.5rem_minmax(0,1fr)_5.5rem] items-center md:rounded-xl md:px-2">
+      <div className="justify-self-start">
         <Link
-          to="/"
+          to="/#projetos"
           aria-label="Ir para projetos"
-          className="p-2 rounded-md hover:bg-foreground/50 focus:outline-none focus:ring-2 focus:ring-primary"
+          className="grid size-11 place-items-center rounded-md hover:bg-primary/10 focus-visible:outline-2 focus-visible:outline-offset-[-2px]"
         >
           <Home size={20} aria-hidden />
         </Link>
       </div>
 
-      <p className="flex-1 text-center text-xl xl:text-2xl font-title">
+      <p className="text-center text-base md:text-xl xl:text-2xl font-title">
         Projeto {projectId.padStart(2, "0")}
       </p>
 
-      <div className="flex items-center space-x-2">
+      <div className="flex items-center justify-end">
         {prevProject ? (
           <Link
             to={`/projetos/${prevProject.id}`}
             aria-label={`Projeto anterior ${prevProject.title ?? prevProject.id}`}
-            className="p-2 rounded-md hover:bg-foreground/50 focus:outline-none focus:ring-2 focus:ring-primary"
+            className="grid size-11 place-items-center rounded-md hover:bg-primary/10 focus-visible:outline-2 focus-visible:outline-offset-[-2px]"
           >
             <ChevronLeft size={18} aria-hidden />
           </Link>
         ) : (
           <button
             disabled
-            className="p-2 rounded-md opacity-40 cursor-not-allowed"
+            className="grid size-11 place-items-center rounded-md opacity-40 cursor-not-allowed"
             aria-hidden
           >
             <ChevronLeft size={18} />
@@ -51,14 +51,14 @@ export default function ProjectHeader({
           <Link
             to={`/projetos/${nextProject.id}`}
             aria-label={`Próximo projeto ${nextProject.title ?? nextProject.id}`}
-            className="p-2 rounded-md hover:bg-foreground/50 focus:outline-none focus:ring-2 focus:ring-primary"
+            className="grid size-11 place-items-center rounded-md hover:bg-primary/10 focus-visible:outline-2 focus-visible:outline-offset-[-2px]"
           >
             <ChevronRight size={18} aria-hidden />
           </Link>
         ) : (
           <button
             disabled
-            className="p-2 rounded-md opacity-40 cursor-not-allowed"
+            className="grid size-11 place-items-center rounded-md opacity-40 cursor-not-allowed"
             aria-hidden
           >
             <ChevronRight size={18} />
